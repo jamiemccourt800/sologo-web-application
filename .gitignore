@@ -1,0 +1,12 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Local environment files (never commit secrets)
+.env
+.env.*
+
+# Netlify local folder
+.netlify/

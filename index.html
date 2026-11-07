@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoloGo – Setup Test</title>
+</head>
+<body>
+  <h1>SoloGo works</h1>
+  <p>Page address: <strong id="address"></strong></p>
+  <p>Secure context (needed for geolocation): <strong id="secure"></strong></p>
+
+  <script>
+    // Show the address the page was loaded from
+    document.getElementById('address').textContent = location.href;
+    // true on localhost or HTTPS (required for geolocation)
+    document.getElementById('secure').textContent = window.isSecureContext;
+  </script>
+</body>
+</html>
