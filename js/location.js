@@ -2,7 +2,8 @@
 // (Google Geocoding), and how far apart they are (Haversine formula).
 // Nothing here runs until the user clicks "Sort by distance".
 
-// Straight-line ("as the crow flies") distance in km - same formula tested in Week 1 (geo-test.html).
+// Straight-line ("as the crow flies") distance in km - same formula tested in Week 1
+// (geo-test.html, removed after the build; see git history commit b5f2c5e).
 function distanceKm(a, b) {
   const R = 6371; // Earth's radius in km
   const toRad = (d) => d * Math.PI / 180;

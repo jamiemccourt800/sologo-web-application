@@ -1,4 +1,4 @@
-// SoloGo RSS proxy - AWS Lambda (Node.js 22.x), called through API Gateway (HTTP API).
+// SoloGo RSS proxy - AWS Lambda (Node.js 26.x), called through API Gateway (HTTP API).
 //
 // Why it exists: the browser cannot fetch Google Alerts feeds directly (no CORS headers),
 // so the page calls GET /rss?feed=<key> and this function fetches the feed server-side.
