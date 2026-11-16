@@ -10,3 +10,6 @@ desktop.ini
 
 # Netlify local folder
 .netlify/
+
+# Real feed URLs (tied to a Google account) - kept out of git, set as a Lambda env variable instead
+*.local.json

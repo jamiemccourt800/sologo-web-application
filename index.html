@@ -3,18 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SoloGo – Setup Test</title>
+  <title>SoloGo – Home</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/auth.js" defer></script>
 </head>
 <body>
-  <h1>SoloGo works</h1>
-  <p>Page address: <strong id="address"></strong></p>
-  <p>Secure context (needed for geolocation): <strong id="secure"></strong></p>
+  <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="index.html">SoloGo</a>
+    <ul>
+      <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
+      <li><a class="nav-link" href="trip.html">My Trip</a></li>
+      <li><a class="nav-link" href="discover.html">Discover</a></li>
+    </ul>
+    <button type="button" id="nav-signout" hidden>Sign out</button>
+  </nav>
 
-  <script>
-    // Show the address the page was loaded from
-    document.getElementById('address').textContent = location.href;
-    // true on localhost or HTTPS (required for geolocation)
-    document.getElementById('secure').textContent = window.isSecureContext;
-  </script>
+  <main>
+    <h1>Pick your next activity, fast.</h1>
+    <p class="muted">SoloGo keeps a solo traveller's saved activity ideas in one place and filters them by your free time, energy, budget and distance.</p>
+
+    <!-- Shown when signed out -->
+    <section class="card" id="signed-out" hidden aria-labelledby="auth-heading">
+      <h2 id="auth-heading">Sign in or create an account</h2>
+      <form id="auth-form" novalidate>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="8" required aria-describedby="password-hint">
+        <p class="hint" id="password-hint">At least 8 characters.</p>
+
+        <div class="button-row">
+          <button type="submit" class="primary" id="signin-btn">Sign in</button>
+          <button type="button" id="signup-btn">Create account</button>
+        </div>
+      </form>
+      <div class="status" id="auth-status" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Shown when signed in -->
+    <section class="card" id="signed-in" hidden>
+      <h2>Welcome back</h2>
+      <p>Signed in as <strong id="user-email"></strong>.</p>
+      <div class="button-row">
+        <a class="button primary" href="trip.html">Go to My Trip</a>
+        <a class="button" href="discover.html">Discover ideas</a>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

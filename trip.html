@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoloGo – My Trip</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/trip.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="index.html">SoloGo</a>
+    <ul>
+      <li><a class="nav-link" href="index.html">Home</a></li>
+      <li><a class="nav-link" href="trip.html" aria-current="page">My Trip</a></li>
+      <li><a class="nav-link" href="discover.html">Discover</a></li>
+    </ul>
+    <button type="button" id="nav-signout" hidden>Sign out</button>
+  </nav>
+
+  <main>
+    <h1>My Trip</h1>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <!-- ---------- Trip picker ---------- -->
+    <section class="card" aria-labelledby="trip-heading">
+      <h2 id="trip-heading">Trip</h2>
+
+      <div id="trip-picker" hidden>
+        <label for="trip-select">Current trip</label>
+        <select id="trip-select"></select>
+        <p class="hint" id="trip-notes"></p>
+        <div class="button-row">
+          <button type="button" id="show-new-trip">New trip</button>
+          <button type="button" id="delete-trip">Delete trip</button>
+        </div>
+      </div>
+
+      <form id="trip-form" hidden>
+        <p class="muted" id="no-trips-msg" hidden>You have no trips yet. Create one to start saving activities.</p>
+        <label for="trip-name">Trip name</label>
+        <input id="trip-name" maxlength="80" required placeholder="e.g. West of Ireland weekend">
+        <label for="trip-notes-input">Notes <span class="muted">(optional)</span></label>
+        <textarea id="trip-notes-input" maxlength="1000" rows="2"></textarea>
+        <div class="button-row">
+          <button type="submit" class="primary">Create trip</button>
+          <button type="button" id="cancel-new-trip">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ---------- Activities ---------- -->
+    <section class="card" id="activities-card" hidden aria-labelledby="activities-heading">
+      <h2 id="activities-heading">Saved activities</h2>
+      <p class="muted" id="activities-empty" hidden>No activities saved for this trip yet. Add one below.</p>
+      <ul class="activity-list" id="activity-list"></ul>
+    </section>
+
+    <!-- ---------- Add / edit activity ---------- -->
+    <section class="card" id="activity-card" hidden aria-labelledby="activity-form-heading">
+      <h2 id="activity-form-heading">Add an activity</h2>
+      <form id="activity-form">
+        <label for="act-title">Activity</label>
+        <input id="act-title" maxlength="120" required placeholder="e.g. Walk the Cliffs of Moher">
+
+        <div class="field-grid">
+          <div>
+            <label for="act-duration">Duration (minutes)</label>
+            <input id="act-duration" type="number" min="1" max="1440" step="1" required inputmode="numeric">
+          </div>
+          <div>
+            <label for="act-cost">Cost (€)</label>
+            <input id="act-cost" type="number" min="0" step="0.01" value="0" required inputmode="decimal">
+          </div>
+          <div>
+            <label for="act-energy">Energy needed</label>
+            <select id="act-energy" required>
+              <option value="1">Low</option>
+              <option value="2" selected>Medium</option>
+              <option value="3">High</option>
+            </select>
+          </div>
+          <div>
+            <label for="act-booking">Booking</label>
+            <select id="act-booking">
+              <option value="not_booked">Not booked</option>
+              <option value="booked">Booked</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="act-address">Address <span class="muted">(optional, used for distance)</span></label>
+        <input id="act-address" maxlength="200" placeholder="e.g. Cliffs of Moher, Co. Clare">
+
+        <!-- Filled in when an idea is saved from the Discover page -->
+        <input id="act-source" type="hidden">
+        <p class="hint" id="act-source-note" hidden></p>
+
+        <div class="button-row">
+          <button type="submit" class="primary" id="act-submit">Add activity</button>
+          <button type="button" id="act-cancel" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

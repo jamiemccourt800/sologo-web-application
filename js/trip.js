@@ -1,0 +1,268 @@
+// My Trip page: create/select trips; add, edit and delete activities.
+// All activities for a trip are loaded with ONE query and kept in memory,
+// so later filtering (S8) needs no extra requests.
+
+const $ = (id) => document.getElementById(id);
+const statusEl = $('status');
+
+const ENERGY_LABELS = { 1: 'Low', 2: 'Medium', 3: 'High' };
+const BOOKING_LABELS = { not_booked: 'Not booked', booked: 'Booked' };
+
+let trips = [];          // the user's trips
+let activities = [];     // activities of the selected trip
+let currentTripId = null;
+let editingId = null;    // activity being edited, or null when adding
+
+// Remember the last trip picked on this device (convenience only).
+const LAST_TRIP_KEY = 'sologo-last-trip';
+function rememberTrip(id) { try { localStorage.setItem(LAST_TRIP_KEY, id); } catch {} }
+function lastTrip() { try { return localStorage.getItem(LAST_TRIP_KEY); } catch { return null; } }
+
+// ---------- Trips ----------
+
+async function loadTrips() {
+  showStatus(statusEl, 'Loading your trips…', 'info');
+  const { data, error } = await db.from('trips').select('id, name, notes').order('created_at');
+  if (error) return showStatus(statusEl, `Could not load trips: ${error.message}`, 'error');
+  showStatus(statusEl, '');
+  trips = data;
+
+  if (trips.length === 0) return showNewTripForm(true);
+
+  const saved = lastTrip();
+  currentTripId = trips.some((t) => t.id === saved) ? saved : trips[0].id;
+  renderTripPicker();
+  await loadActivities();
+}
+
+function renderTripPicker() {
+  const select = $('trip-select');
+  select.replaceChildren(...trips.map((t) => {
+    const opt = document.createElement('option');
+    opt.value = t.id;
+    opt.textContent = t.name;
+    return opt;
+  }));
+  select.value = currentTripId;
+  $('trip-notes').textContent = trips.find((t) => t.id === currentTripId)?.notes || '';
+  $('trip-picker').hidden = false;
+  $('trip-form').hidden = true;
+  $('activities-card').hidden = false;
+  $('activity-card').hidden = false;
+}
+
+function showNewTripForm(noTrips = false) {
+  $('trip-form').hidden = false;
+  $('no-trips-msg').hidden = !noTrips;
+  $('cancel-new-trip').hidden = noTrips;
+  $('trip-picker').hidden = true;
+  if (noTrips) {
+    $('activities-card').hidden = true;
+    $('activity-card').hidden = true;
+  }
+  $('trip-name').focus();
+}
+
+$('trip-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('trip-name').value.trim();
+  if (!name) return showStatus(statusEl, 'Please give the trip a name.', 'error');
+
+  showStatus(statusEl, 'Creating trip…', 'info');
+  // owner_id is filled in by the database (default auth.uid())
+  const { data, error } = await db.from('trips')
+    .insert({ name, notes: $('trip-notes-input').value.trim() || null })
+    .select('id, name, notes').single();
+  if (error) return showStatus(statusEl, `Could not create trip: ${error.message}`, 'error');
+
+  trips.push(data);
+  currentTripId = data.id;
+  rememberTrip(data.id);
+  $('trip-form').reset();
+  activities = [];
+  renderTripPicker();
+  renderActivities();
+  showStatus(statusEl, `Trip "${data.name}" created.`, 'ok');
+});
+
+$('show-new-trip').addEventListener('click', () => showNewTripForm(false));
+$('cancel-new-trip').addEventListener('click', () => { $('trip-form').reset(); renderTripPicker(); });
+
+$('trip-select').addEventListener('change', async (e) => {
+  currentTripId = e.target.value;
+  rememberTrip(currentTripId);
+  resetActivityForm();
+  renderTripPicker();
+  await loadActivities();
+});
+
+$('delete-trip').addEventListener('click', async () => {
+  const trip = trips.find((t) => t.id === currentTripId);
+  if (!trip || !confirm(`Delete "${trip.name}" and all its activities? This cannot be undone.`)) return;
+
+  showStatus(statusEl, 'Deleting trip…', 'info');
+  const { error } = await db.from('trips').delete().eq('id', trip.id);
+  if (error) return showStatus(statusEl, `Could not delete trip: ${error.message}`, 'error');
+
+  trips = trips.filter((t) => t.id !== trip.id);
+  showStatus(statusEl, `Trip "${trip.name}" deleted.`, 'ok');
+  if (trips.length === 0) { activities = []; return showNewTripForm(true); }
+  currentTripId = trips[0].id;
+  rememberTrip(currentTripId);
+  renderTripPicker();
+  await loadActivities();
+});
+
+// ---------- Activities ----------
+
+async function loadActivities() {
+  showStatus(statusEl, 'Loading activities…', 'info');
+  const { data, error } = await db.from('activities')
+    .select('*').eq('trip_id', currentTripId).order('created_at');
+  if (error) return showStatus(statusEl, `Could not load activities: ${error.message}`, 'error');
+  showStatus(statusEl, '');
+  activities = data;
+  renderActivities();
+}
+
+// Build each card with createElement + textContent so user text can't run as script.
+function renderActivities(list = activities) {
+  const ul = $('activity-list');
+  ul.replaceChildren(...list.map(activityCard));
+  $('activities-empty').hidden = activities.length > 0;
+}
+
+function activityCard(a) {
+  const li = document.createElement('li');
+  li.className = 'activity';
+
+  const title = document.createElement('h3');
+  title.textContent = a.title;
+
+  const meta = document.createElement('p');
+  meta.className = 'activity-meta';
+  meta.textContent = [
+    `${a.duration_mins} min`,
+    Number(a.cost_eur) === 0 ? 'Free' : `€${Number(a.cost_eur).toFixed(2)}`,
+    `${ENERGY_LABELS[a.energy]} energy`,
+    BOOKING_LABELS[a.booking_status],
+  ].join(' · ');
+
+  li.append(title, meta);
+
+  if (a.address) {
+    const addr = document.createElement('p');
+    addr.className = 'muted';
+    addr.textContent = a.address;
+    li.append(addr);
+  }
+
+  // Only link to http(s) addresses (the database also enforces this)
+  if (a.source_url && /^https?:\/\//i.test(a.source_url)) {
+    const link = document.createElement('a');
+    link.href = a.source_url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Source';
+    li.append(link);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'button-row';
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.textContent = 'Edit';
+  edit.setAttribute('aria-label', `Edit ${a.title}`);
+  edit.addEventListener('click', () => startEdit(a));
+  const del = document.createElement('button');
+  del.type = 'button';
+  del.textContent = 'Delete';
+  del.setAttribute('aria-label', `Delete ${a.title}`);
+  del.addEventListener('click', () => deleteActivity(a));
+  actions.append(edit, del);
+  li.append(actions);
+
+  return li;
+}
+
+function readActivityForm() {
+  return {
+    title: $('act-title').value.trim(),
+    duration_mins: Number($('act-duration').value),
+    cost_eur: Number($('act-cost').value),
+    energy: Number($('act-energy').value),
+    booking_status: $('act-booking').value,
+    address: $('act-address').value.trim() || null,
+    source_url: $('act-source').value || null,
+  };
+}
+
+$('activity-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  // Browser checks are for usability; the database CHECK constraints are the real guard.
+  if (!e.target.reportValidity()) return;
+  const row = readActivityForm();
+
+  if (editingId) {
+    showStatus(statusEl, 'Saving changes…', 'info');
+    const { data, error } = await db.from('activities').update(row).eq('id', editingId).select().single();
+    if (error) return showStatus(statusEl, `Could not save changes: ${error.message}`, 'error');
+    activities = activities.map((a) => (a.id === data.id ? data : a)); // use the returned row, no reload
+    showStatus(statusEl, `"${data.title}" updated.`, 'ok');
+  } else {
+    showStatus(statusEl, 'Adding activity…', 'info');
+    const { data, error } = await db.from('activities')
+      .insert({ ...row, trip_id: currentTripId }).select().single();
+    if (error) return showStatus(statusEl, `Could not add activity: ${error.message}`, 'error');
+    activities.push(data);
+    showStatus(statusEl, `"${data.title}" added.`, 'ok');
+  }
+  resetActivityForm();
+  renderActivities();
+});
+
+function startEdit(a) {
+  editingId = a.id;
+  $('act-title').value = a.title;
+  $('act-duration').value = a.duration_mins;
+  $('act-cost').value = a.cost_eur;
+  $('act-energy').value = a.energy;
+  $('act-booking').value = a.booking_status;
+  $('act-address').value = a.address || '';
+  $('act-source').value = a.source_url || '';
+  $('activity-form-heading').textContent = 'Edit activity';
+  $('act-submit').textContent = 'Save changes';
+  $('act-cancel').hidden = false;
+  $('act-title').focus();
+}
+
+function resetActivityForm() {
+  editingId = null;
+  $('activity-form').reset();
+  $('act-source').value = '';
+  $('act-source-note').hidden = true;
+  $('activity-form-heading').textContent = 'Add an activity';
+  $('act-submit').textContent = 'Add activity';
+  $('act-cancel').hidden = true;
+}
+
+$('act-cancel').addEventListener('click', resetActivityForm);
+
+async function deleteActivity(a) {
+  if (!confirm(`Delete "${a.title}"?`)) return;
+  showStatus(statusEl, 'Deleting…', 'info');
+  const { error } = await db.from('activities').delete().eq('id', a.id);
+  if (error) return showStatus(statusEl, `Could not delete: ${error.message}`, 'error');
+  activities = activities.filter((x) => x.id !== a.id);
+  if (editingId === a.id) resetActivityForm();
+  renderActivities();
+  showStatus(statusEl, `"${a.title}" deleted.`, 'ok');
+}
+
+// ---------- Start ----------
+(async () => {
+  const user = await requireUser();
+  if (!user) return;
+  setupNav(user);
+  await loadTrips();
+})();
