@@ -142,7 +142,7 @@ function renderIdeas() {
     : `No ideas match "${query}". Try a different word.`;
 
   if (!feedFailed) {
-    const count = words.length ? `Showing ${list.length} of ${ideas.length} ideas` : `${ideas.length} idea${ideas.length === 1 ? '' : 's'}`;
+    const count = words.length && ideas.length ? `Showing ${list.length} of ${ideas.length} ideas` : `${ideas.length} idea${ideas.length === 1 ? '' : 's'}`;
     $('feed-info').textContent = `${count}, ${updatedText}`;
   }
 }

@@ -196,7 +196,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 #filter-count:empty, #distance-note:empty { display: none; }
 
 /* ---------- F2 Distance ---------- */
-.activity .distance { display: inline-flex; align-items: center; gap: .25rem; font-weight: 700; color: var(--accent-text); }
+.activity .distance { font-weight: 700; color: var(--accent-text); }  /* block text: a long reason wraps under the icon */
+.activity .distance .ti { margin-right: .25rem; }
 .activity .distance.unknown { font-weight: 500; color: var(--muted); }
 
 /* ---------- F3 Discover ---------- */
