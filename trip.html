@@ -9,6 +9,7 @@
   <script src="config.js"></script>
   <script src="js/common.js" defer></script>
   <script src="js/filter.js" defer></script>
+  <script src="js/location.js" defer></script>
   <script src="js/trip.js" defer></script>
 </head>
 <body>
@@ -82,8 +83,12 @@
         </div>
         <div class="button-row">
           <button type="reset">Clear filters</button>
+          <!-- F2: asks for location only when clicked -->
+          <button type="button" id="sort-distance">Sort by distance</button>
+          <button type="button" id="normal-order" hidden>Normal order</button>
         </div>
         <p class="hint" id="filter-count" aria-live="polite"></p>
+        <p class="hint" id="distance-note"></p>
       </form>
 
       <p class="muted" id="filter-empty" hidden>No activities match. Try more time, a higher energy level or a bigger budget.</p>

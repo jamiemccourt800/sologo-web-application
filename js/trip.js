@@ -12,6 +12,7 @@ let trips = [];          // the user's trips
 let activities = [];     // activities of the selected trip
 let currentTripId = null;
 let editingId = null;    // activity being edited, or null when adding
+let distanceMode = null; // F2: null = normal order, otherwise { here: { lat, lng, accuracy } }
 
 // Remember the last trip picked on this device (convenience only).
 const LAST_TRIP_KEY = 'sologo-last-trip';
@@ -122,6 +123,7 @@ async function loadActivities() {
   if (error) return showStatus(statusEl, `Could not load activities: ${error.message}`, 'error');
   showStatus(statusEl, '');
   activities = data;
+  distanceMode = null; // a different trip starts in normal order
   renderActivities();
 }
 
@@ -134,7 +136,14 @@ function renderActivities() {
   const list = filterActivities(activities, criteria);
   const filtering = Object.values(criteria).some((v) => v !== null);
 
-  $('activity-list').replaceChildren(...list.map(activityCard));
+  // F2: when sorting by distance, reorder the filtered list and remember each card's distance
+  let rows = list.map((activity) => ({ activity }));
+  if (distanceMode) rows = sortByDistance(list, distanceMode.here, placeFor);
+
+  $('activity-list').replaceChildren(...rows.map((row) => activityCard(row.activity, row)));
+  $('distance-note').textContent = distanceMode ? distanceNote(distanceMode.here.accuracy) : '';
+  $('normal-order').hidden = !distanceMode;
+  $('sort-distance').textContent = distanceMode ? 'Update distances' : 'Sort by distance';
   $('activities-empty').hidden = hasAny;
   $('filter-form').hidden = !hasAny;
   $('filter-empty').hidden = !hasAny || list.length > 0;
@@ -158,7 +167,54 @@ $('filter-form').addEventListener('input', renderActivities);              // up
 $('filter-form').addEventListener('submit', (e) => e.preventDefault());    // Enter key must not reload the page
 $('filter-form').addEventListener('reset', () => setTimeout(renderActivities)); // wait until the boxes are cleared
 
-function activityCard(a) {
+// ---------- F2 Sort by distance (functions in js/location.js) ----------
+function placeFor(a) {
+  if (!a.address) return { problem: 'no_address' };
+  return cachedPlace(a.address) || { problem: 'not_checked' };
+}
+
+const formatMetres = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`);
+
+function distanceNote(accuracy) {
+  let note = `Sorted by distance from your location (accurate to about ${formatMetres(accuracy)}).`;
+  if (accuracy > 1000) note += ' Your location is approximate, so distances may be off.';
+  return note;
+}
+
+const DISTANCE_PROBLEMS = {
+  no_address: 'Distance unknown: no address saved',
+  vague: 'Distance unknown: address too vague, add a street or place name',
+  not_found: 'Distance unknown: address not found in Ireland',
+  not_checked: 'Distance not checked yet: press "Update distances"',
+};
+
+$('sort-distance').addEventListener('click', async () => {
+  const btn = $('sort-distance');
+  btn.disabled = true;
+  try {
+    showStatus(statusEl, 'Finding your location…', 'info');
+    const here = await getPosition();
+
+    // Look up every address once (cached), so distances survive filter changes
+    const addresses = [...new Set(activities.filter((a) => a.address).map((a) => a.address))];
+    showStatus(statusEl, `Finding ${addresses.length} activity address${addresses.length === 1 ? '' : 'es'}…`, 'info');
+    const results = await Promise.allSettled(addresses.map(geocodeAddress));
+    const failed = results.filter((r) => r.status === 'rejected').length;
+
+    distanceMode = { here };
+    showStatus(statusEl, failed ? `${failed} address${failed === 1 ? '' : 'es'} could not be checked right now. Please try again later.` : '',
+      failed ? 'error' : 'info');
+  } catch (err) {
+    showStatus(statusEl, err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    renderActivities();
+  }
+});
+
+$('normal-order').addEventListener('click', () => { distanceMode = null; renderActivities(); });
+
+function activityCard(a, row = {}) {
   const li = document.createElement('li');
   li.className = 'activity';
 
@@ -175,6 +231,14 @@ function activityCard(a) {
   ].join(' · ');
 
   li.append(title, meta);
+
+  // F2: distance line (only while sorting by distance)
+  if (distanceMode) {
+    const dist = document.createElement('p');
+    dist.className = row.km == null ? 'distance unknown' : 'distance';
+    dist.textContent = row.km == null ? DISTANCE_PROBLEMS[row.problem] : `${formatMetres(row.km * 1000)} away`;
+    li.append(dist);
+  }
 
   if (a.address) {
     const addr = document.createElement('p');

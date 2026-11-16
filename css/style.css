@@ -97,7 +97,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filter-form { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; margin-bottom: 1rem; background: var(--bg); }
 .filter-form h3 { font-size: 1.05rem; margin: 0; }
 .filter-form .button-row { margin-top: .75rem; }
-#filter-count:empty { display: none; }
+#filter-count:empty, #distance-note:empty { display: none; }
+
+/* ---------- F2 Distance ---------- */
+.activity .distance { font-weight: 600; color: var(--primary); }
+.activity .distance::before { content: "📍 "; }
+.activity .distance.unknown { font-weight: 400; color: var(--muted); }
+.activity .distance.unknown::before { content: "? "; }
 
 @media (min-width: 40rem) {
   main { padding: 1.5rem 1rem; }
