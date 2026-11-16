@@ -349,10 +349,33 @@ async function deleteActivity(a) {
   showStatus(statusEl, `"${a.title}" deleted.`, 'ok');
 }
 
+// ---------- Idea saved from Discover (F3) ----------
+// Discover leaves { tripId, title, url, source } in sessionStorage, selects the trip
+// (via the last-trip setting) and opens this page. Pre-fill the form; the user adds
+// duration, cost and energy and saves it as a normal activity.
+function applyPendingIdea() {
+  let idea = null;
+  try {
+    idea = JSON.parse(sessionStorage.getItem('sologo-pending-idea'));
+    sessionStorage.removeItem('sologo-pending-idea'); // use it once only
+  } catch { return; }
+  if (!idea || idea.tripId !== currentTripId) return;
+
+  resetActivityForm();
+  $('act-title').value = String(idea.title || '').slice(0, 120);
+  if (/^https?:\/\//i.test(idea.url)) $('act-source').value = idea.url;
+  const note = $('act-source-note');
+  note.textContent = `Idea from ${idea.source || 'Discover'}: add duration, cost and energy, then save.`;
+  note.hidden = false;
+  $('activity-card').scrollIntoView(); // jump straight to the form
+  $('act-duration').focus({ preventScroll: true });
+}
+
 // ---------- Start ----------
 (async () => {
   const user = await requireUser();
   if (!user) return;
   setupNav(user);
   await loadTrips();
+  applyPendingIdea();
 })();

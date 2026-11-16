@@ -99,6 +99,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filter-form .button-row { margin-top: .75rem; }
 #filter-count:empty, #distance-note:empty { display: none; }
 
+/* ---------- F3 Discover ---------- */
+.idea .button-row { align-items: center; }
+a.button:hover, button:hover:not(:disabled) { filter: brightness(.95); }
+#act-source-note:not([hidden]) { background: var(--info-bg); color: var(--info-text); padding: .4rem .6rem; border-radius: var(--radius); }
+
 /* ---------- F2 Distance ---------- */
 .activity .distance { font-weight: 600; color: var(--primary); }
 .activity .distance::before { content: "📍 "; }

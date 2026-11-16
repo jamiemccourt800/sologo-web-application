@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoloGo – Discover</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/rss.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main">
+    <a class="brand" href="index.html">SoloGo</a>
+    <ul>
+      <li><a class="nav-link" href="index.html">Home</a></li>
+      <li><a class="nav-link" href="trip.html">My Trip</a></li>
+      <li><a class="nav-link" href="discover.html" aria-current="page">Discover</a></li>
+    </ul>
+    <button type="button" id="nav-signout" hidden>Sign out</button>
+  </nav>
+
+  <main>
+    <h1>Discover</h1>
+    <p class="muted">Live news and event ideas for Ireland from Google Alerts. Save the ones you like to a trip.</p>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <!-- ---------- F3: choose a feed, search it, pick a trip to save to ---------- -->
+    <section class="card" aria-labelledby="choose-heading">
+      <h2 id="choose-heading">Find ideas</h2>
+      <form id="feed-form">
+        <div class="field-grid">
+          <div>
+            <label for="feed-select">Feed</label>
+            <select id="feed-select"></select>
+          </div>
+          <div>
+            <label for="keyword">Search these ideas</label>
+            <input id="keyword" type="search" maxlength="60" placeholder="e.g. music, free, market">
+          </div>
+        </div>
+
+        <label for="save-trip">Save ideas to</label>
+        <select id="save-trip" disabled>
+          <option>Loading your trips…</option>
+        </select>
+        <p class="hint" id="no-trips-hint" hidden>Create a trip in <a href="trip.html">My Trip</a> first, then you can save ideas to it.</p>
+
+        <div class="button-row">
+          <button type="button" id="refresh">Refresh feed</button>
+        </div>
+        <p class="hint" id="feed-info" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- ---------- Results ---------- -->
+    <section class="card" aria-labelledby="ideas-heading">
+      <h2 id="ideas-heading">Ideas</h2>
+      <p class="muted" id="ideas-empty" hidden></p>
+      <ul class="activity-list" id="idea-list"></ul>
+    </section>
+  </main>
+</body>
+</html>
