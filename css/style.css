@@ -93,8 +93,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .activity-meta { font-weight: 600; color: var(--muted); }
 .field-grid { display: grid; grid-template-columns: 1fr; gap: 0 .75rem; }
 
+/* ---------- F1 Filter ---------- */
+.filter-form { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; margin-bottom: 1rem; background: var(--bg); }
+.filter-form h3 { font-size: 1.05rem; margin: 0; }
+.filter-form .button-row { margin-top: .75rem; }
+#filter-count:empty { display: none; }
+
 @media (min-width: 40rem) {
   main { padding: 1.5rem 1rem; }
   h1 { font-size: 2rem; }
   .field-grid { grid-template-columns: 1fr 1fr; }
+  .filter-grid { grid-template-columns: 1fr 1fr 1fr; }
 }

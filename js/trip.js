@@ -126,11 +126,37 @@ async function loadActivities() {
 }
 
 // Build each card with createElement + textContent so user text can't run as script.
-function renderActivities(list = activities) {
-  const ul = $('activity-list');
-  ul.replaceChildren(...list.map(activityCard));
-  $('activities-empty').hidden = activities.length > 0;
+// The current filter is re-applied every time the list is drawn, so it stays
+// in place after an activity is added, edited or deleted.
+function renderActivities() {
+  const hasAny = activities.length > 0;
+  const criteria = readFilters();
+  const list = filterActivities(activities, criteria);
+  const filtering = Object.values(criteria).some((v) => v !== null);
+
+  $('activity-list').replaceChildren(...list.map(activityCard));
+  $('activities-empty').hidden = hasAny;
+  $('filter-form').hidden = !hasAny;
+  $('filter-empty').hidden = !hasAny || list.length > 0;
+  $('filter-count').textContent = hasAny && filtering
+    ? `Showing ${list.length} of ${activities.length} activities` : '';
 }
+
+// ---------- F1 Filter form ----------
+// Empty or invalid boxes count as "any".
+function numberOrNull(id) {
+  const value = $(id).value.trim();
+  const n = Number(value);
+  return value === '' || !Number.isFinite(n) || n < 0 ? null : n;
+}
+
+function readFilters() {
+  return { maxMinutes: numberOrNull('f-time'), myEnergy: numberOrNull('f-energy'), maxCost: numberOrNull('f-cost') };
+}
+
+$('filter-form').addEventListener('input', renderActivities);              // update as the user types
+$('filter-form').addEventListener('submit', (e) => e.preventDefault());    // Enter key must not reload the page
+$('filter-form').addEventListener('reset', () => setTimeout(renderActivities)); // wait until the boxes are cleared
 
 function activityCard(a) {
   const li = document.createElement('li');

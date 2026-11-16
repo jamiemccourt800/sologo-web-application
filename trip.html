@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
   <script src="js/common.js" defer></script>
+  <script src="js/filter.js" defer></script>
   <script src="js/trip.js" defer></script>
 </head>
 <body>
@@ -56,6 +57,36 @@
     <section class="card" id="activities-card" hidden aria-labelledby="activities-heading">
       <h2 id="activities-heading">Saved activities</h2>
       <p class="muted" id="activities-empty" hidden>No activities saved for this trip yet. Add one below.</p>
+
+      <!-- F1 Filter: runs in the browser on the activities already loaded (no network requests) -->
+      <form id="filter-form" class="filter-form" hidden aria-labelledby="filter-heading">
+        <h3 id="filter-heading">Find an activity</h3>
+        <div class="field-grid filter-grid">
+          <div>
+            <label for="f-time">Time available (minutes)</label>
+            <input id="f-time" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="Any">
+          </div>
+          <div>
+            <label for="f-energy">My energy right now</label>
+            <select id="f-energy">
+              <option value="">Any</option>
+              <option value="1">Low</option>
+              <option value="2">Medium</option>
+              <option value="3">High</option>
+            </select>
+          </div>
+          <div>
+            <label for="f-cost">Max budget (€)</label>
+            <input id="f-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Any">
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="reset">Clear filters</button>
+        </div>
+        <p class="hint" id="filter-count" aria-live="polite"></p>
+      </form>
+
+      <p class="muted" id="filter-empty" hidden>No activities match. Try more time, a higher energy level or a bigger budget.</p>
       <ul class="activity-list" id="activity-list"></ul>
     </section>
 
