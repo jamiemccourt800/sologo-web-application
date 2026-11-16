@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SoloGo – My Trip</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
@@ -13,31 +17,37 @@
   <script src="js/trip.js" defer></script>
 </head>
 <body>
-  <nav class="site-nav" aria-label="Main">
-    <a class="brand" href="index.html">SoloGo</a>
-    <ul>
-      <li><a class="nav-link" href="index.html">Home</a></li>
-      <li><a class="nav-link" href="trip.html" aria-current="page">My Trip</a></li>
-      <li><a class="nav-link" href="discover.html">Discover</a></li>
-    </ul>
-    <button type="button" id="nav-signout" hidden>Sign out</button>
-  </nav>
+  <header class="hero">
+    <nav class="site-nav" aria-label="Main">
+      <a class="brand" href="index.html"><i class="ti ti-compass" aria-hidden="true"></i> SoloGo</a>
+      <ul>
+        <li><a class="nav-link" href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Home</a></li>
+        <li><a class="nav-link" href="trip.html" aria-current="page"><i class="ti ti-route" aria-hidden="true"></i>My Trip</a></li>
+        <li><a class="nav-link" href="discover.html"><i class="ti ti-bulb" aria-hidden="true"></i>Discover</a></li>
+      </ul>
+      <button type="button" id="nav-signout" hidden><i class="ti ti-logout" aria-hidden="true"></i>Sign out</button>
+    </nav>
+    <div class="hero-inner">
+      <h1>My Trip</h1>
+      <!-- Filled in by trip.js: current trip name and number of activities -->
+      <p class="hero-sub" id="hero-trip">Your saved activity ideas, in one place.</p>
+    </div>
+  </header>
 
   <main>
-    <h1>My Trip</h1>
     <div class="status" id="status" role="status" aria-live="polite"></div>
 
     <!-- ---------- Trip picker ---------- -->
     <section class="card" aria-labelledby="trip-heading">
-      <h2 id="trip-heading">Trip</h2>
+      <h2 id="trip-heading"><i class="ti ti-map-2" aria-hidden="true"></i>Trip</h2>
 
       <div id="trip-picker" hidden>
         <label for="trip-select">Current trip</label>
         <select id="trip-select"></select>
         <p class="hint" id="trip-notes"></p>
         <div class="button-row">
-          <button type="button" id="show-new-trip">New trip</button>
-          <button type="button" id="delete-trip">Delete trip</button>
+          <button type="button" id="show-new-trip"><i class="ti ti-plus" aria-hidden="true"></i>New trip</button>
+          <button type="button" id="delete-trip"><i class="ti ti-trash" aria-hidden="true"></i>Delete trip</button>
         </div>
       </div>
 
@@ -56,19 +66,19 @@
 
     <!-- ---------- Activities ---------- -->
     <section class="card" id="activities-card" hidden aria-labelledby="activities-heading">
-      <h2 id="activities-heading">Saved activities</h2>
+      <h2 id="activities-heading"><i class="ti ti-list" aria-hidden="true"></i>Saved activities</h2>
       <p class="muted" id="activities-empty" hidden>No activities saved for this trip yet. Add one below.</p>
 
       <!-- F1 Filter: runs in the browser on the activities already loaded (no network requests) -->
       <form id="filter-form" class="filter-form" hidden aria-labelledby="filter-heading">
-        <h3 id="filter-heading">Find an activity</h3>
+        <h3 id="filter-heading"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>Find an activity</h3>
         <div class="field-grid filter-grid">
           <div>
-            <label for="f-time">Time available (minutes)</label>
+            <label for="f-time">Free time (min)</label>
             <input id="f-time" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="Any">
           </div>
           <div>
-            <label for="f-energy">My energy right now</label>
+            <label for="f-energy">My energy</label>
             <select id="f-energy">
               <option value="">Any</option>
               <option value="1">Low</option>
@@ -77,15 +87,16 @@
             </select>
           </div>
           <div>
-            <label for="f-cost">Max budget (€)</label>
+            <label for="f-cost">Budget (€)</label>
             <input id="f-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Any">
           </div>
         </div>
+        <p class="hint">Leave a box on "Any" to ignore it.</p>
         <div class="button-row">
-          <button type="reset">Clear filters</button>
           <!-- F2: asks for location only when clicked -->
-          <button type="button" id="sort-distance">Sort by distance</button>
-          <button type="button" id="normal-order" hidden>Normal order</button>
+          <button type="button" id="sort-distance" class="accent"><i class="ti ti-map-pin" aria-hidden="true"></i><span id="sort-distance-label">Sort by distance</span></button>
+          <button type="button" id="normal-order" hidden><i class="ti ti-arrows-sort" aria-hidden="true"></i>Normal order</button>
+          <button type="reset">Clear filters</button>
         </div>
         <p class="hint" id="filter-count" aria-live="polite"></p>
         <p class="hint" id="distance-note"></p>
@@ -97,7 +108,7 @@
 
     <!-- ---------- Add / edit activity ---------- -->
     <section class="card" id="activity-card" hidden aria-labelledby="activity-form-heading">
-      <h2 id="activity-form-heading">Add an activity</h2>
+      <h2><i class="ti ti-plus" aria-hidden="true"></i><span id="activity-form-heading">Add an activity</span></h2>
       <form id="activity-form">
         <label for="act-title">Activity</label>
         <input id="act-title" maxlength="120" required placeholder="e.g. Walk the Cliffs of Moher">

@@ -34,3 +34,35 @@ function setupNav(user) {
     location.href = 'index.html';
   });
 }
+
+// ---------- Icons (Tabler icon font) ----------
+// Decorative icon element; hidden from screen readers because the text next to it says the same thing.
+function icon(name) {
+  const i = document.createElement('i');
+  i.className = `ti ti-${name}`;
+  i.setAttribute('aria-hidden', 'true');
+  return i;
+}
+
+// Pick an activity's icon from words in its title (there is no category field).
+const ACTIVITY_ICONS = [
+  [/music|trad|session|gig|concert|festival/i, 'music'],
+  [/museum|gallery|exhibit|castle|abbey|history|science/i, 'building-bank'],
+  [/walk|hike|cliff|trail|mountain|climb|burren/i, 'trekking'],
+  [/beach|swim|surf|sea|coast|kayak/i, 'swimming'],
+  [/food|eat|restaurant|cafe|coffee|pub|lunch|dinner|market/i, 'tools-kitchen-2'],
+  [/film|cinema|theatre|theater|show|comedy/i, 'movie'],
+  [/tour|bus|boat|ferry|train|drive/i, 'map-2'],
+];
+function activityIcon(title) {
+  const match = ACTIVITY_ICONS.find(([pattern]) => pattern.test(title));
+  return match ? match[1] : 'map-pin';
+}
+
+// Square icon tile shown on the left of activity and idea cards.
+function iconTile(name) {
+  const tile = document.createElement('span');
+  tile.className = 'icon-tile';
+  tile.append(icon(name));
+  return tile;
+}

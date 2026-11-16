@@ -36,6 +36,15 @@ async function loadTrips() {
   await loadActivities();
 }
 
+// Hero band subtitle: current trip name and how many activities it has
+function updateHero() {
+  const trip = trips.find((t) => t.id === currentTripId);
+  const n = activities.length;
+  $('hero-trip').textContent = trip
+    ? `${trip.name} · ${n} activit${n === 1 ? 'y' : 'ies'}`
+    : 'Create your first trip to start saving activity ideas.';
+}
+
 function renderTripPicker() {
   const select = $('trip-select');
   select.replaceChildren(...trips.map((t) => {
@@ -60,6 +69,8 @@ function showNewTripForm(noTrips = false) {
   if (noTrips) {
     $('activities-card').hidden = true;
     $('activity-card').hidden = true;
+    currentTripId = null;
+    updateHero();
   }
   $('trip-name').focus();
 }
@@ -143,7 +154,8 @@ function renderActivities() {
   $('activity-list').replaceChildren(...rows.map((row) => activityCard(row.activity, row)));
   $('distance-note').textContent = distanceMode ? distanceNote(distanceMode.here.accuracy) : '';
   $('normal-order').hidden = !distanceMode;
-  $('sort-distance').textContent = distanceMode ? 'Update distances' : 'Sort by distance';
+  $('sort-distance-label').textContent = distanceMode ? 'Update distances' : 'Sort by distance';
+  updateHero();
   $('activities-empty').hidden = hasAny;
   $('filter-form').hidden = !hasAny;
   $('filter-empty').hidden = !hasAny || list.length > 0;
@@ -217,61 +229,73 @@ $('normal-order').addEventListener('click', () => { distanceMode = null; renderA
 function activityCard(a, row = {}) {
   const li = document.createElement('li');
   li.className = 'activity';
+  const body = document.createElement('div');
+  body.className = 'activity-body';
 
   const title = document.createElement('h3');
   title.textContent = a.title;
 
+  // Each detail gets an icon + text (the text alone carries the meaning)
   const meta = document.createElement('p');
   meta.className = 'activity-meta';
-  meta.textContent = [
-    `${a.duration_mins} min`,
-    Number(a.cost_eur) === 0 ? 'Free' : `€${Number(a.cost_eur).toFixed(2)}`,
-    `${ENERGY_LABELS[a.energy]} energy`,
-    BOOKING_LABELS[a.booking_status],
-  ].join(' · ');
+  const details = [
+    ['clock', `${a.duration_mins} min`],
+    ['coin-euro', Number(a.cost_eur) === 0 ? 'Free' : `€${Number(a.cost_eur).toFixed(2)}`],
+    ['bolt', `${ENERGY_LABELS[a.energy]} energy`],
+    ['calendar-check', BOOKING_LABELS[a.booking_status]],
+  ];
+  meta.append(...details.map(([name, text]) => {
+    const span = document.createElement('span');
+    span.append(icon(name), text);
+    return span;
+  }));
 
-  li.append(title, meta);
+  body.append(title, meta);
 
   // F2: distance line (only while sorting by distance)
   if (distanceMode) {
     const dist = document.createElement('p');
     dist.className = row.km == null ? 'distance unknown' : 'distance';
-    dist.textContent = row.km == null ? DISTANCE_PROBLEMS[row.problem] : `${formatMetres(row.km * 1000)} away`;
-    li.append(dist);
+    dist.append(icon(row.km == null ? 'help-circle' : 'map-pin'),
+      row.km == null ? DISTANCE_PROBLEMS[row.problem] : `${formatMetres(row.km * 1000)} away`);
+    body.append(dist);
   }
 
   if (a.address) {
     const addr = document.createElement('p');
     addr.className = 'muted';
     addr.textContent = a.address;
-    li.append(addr);
+    body.append(addr);
   }
 
   // Only link to http(s) addresses (the database also enforces this)
   if (a.source_url && /^https?:\/\//i.test(a.source_url)) {
     const link = document.createElement('a');
+    link.className = 'source-link';
     link.href = a.source_url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'Source';
-    li.append(link);
+    link.append('Source', icon('external-link'));
+    link.setAttribute('aria-label', `Source for ${a.title} (opens in a new tab)`);
+    body.append(link);
   }
 
   const actions = document.createElement('div');
   actions.className = 'button-row';
   const edit = document.createElement('button');
   edit.type = 'button';
-  edit.textContent = 'Edit';
+  edit.append(icon('edit'), 'Edit');
   edit.setAttribute('aria-label', `Edit ${a.title}`);
   edit.addEventListener('click', () => startEdit(a));
   const del = document.createElement('button');
   del.type = 'button';
-  del.textContent = 'Delete';
+  del.append(icon('trash'), 'Delete');
   del.setAttribute('aria-label', `Delete ${a.title}`);
   del.addEventListener('click', () => deleteActivity(a));
   actions.append(edit, del);
-  li.append(actions);
+  body.append(actions);
 
+  li.append(iconTile(activityIcon(a.title)), body);
   return li;
 }
 

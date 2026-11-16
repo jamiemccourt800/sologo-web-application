@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SoloGo – Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
@@ -11,20 +15,23 @@
   <script src="js/auth.js" defer></script>
 </head>
 <body>
-  <nav class="site-nav" aria-label="Main">
-    <a class="brand" href="index.html">SoloGo</a>
-    <ul>
-      <li><a class="nav-link" href="index.html" aria-current="page">Home</a></li>
-      <li><a class="nav-link" href="trip.html">My Trip</a></li>
-      <li><a class="nav-link" href="discover.html">Discover</a></li>
-    </ul>
-    <button type="button" id="nav-signout" hidden>Sign out</button>
-  </nav>
+  <header class="hero">
+    <nav class="site-nav" aria-label="Main">
+      <a class="brand" href="index.html"><i class="ti ti-compass" aria-hidden="true"></i> SoloGo</a>
+      <ul>
+        <li><a class="nav-link" href="index.html" aria-current="page"><i class="ti ti-home" aria-hidden="true"></i>Home</a></li>
+        <li><a class="nav-link" href="trip.html"><i class="ti ti-route" aria-hidden="true"></i>My Trip</a></li>
+        <li><a class="nav-link" href="discover.html"><i class="ti ti-bulb" aria-hidden="true"></i>Discover</a></li>
+      </ul>
+      <button type="button" id="nav-signout" hidden><i class="ti ti-logout" aria-hidden="true"></i>Sign out</button>
+    </nav>
+    <div class="hero-inner">
+      <h1>Pick your next activity, fast.</h1>
+      <p class="hero-sub">SoloGo keeps a solo traveller's saved activity ideas in one place and filters them by your free time, energy, budget and distance.</p>
+    </div>
+  </header>
 
   <main>
-    <h1>Pick your next activity, fast.</h1>
-    <p class="muted">SoloGo keeps a solo traveller's saved activity ideas in one place and filters them by your free time, energy, budget and distance.</p>
-
     <!-- Shown when signed out -->
     <section class="card" id="signed-out" hidden aria-labelledby="auth-heading">
       <h2 id="auth-heading">Sign in or create an account</h2>
@@ -49,9 +56,28 @@
       <h2>Welcome back</h2>
       <p>Signed in as <strong id="user-email"></strong>.</p>
       <div class="button-row">
-        <a class="button primary" href="trip.html">Go to My Trip</a>
-        <a class="button" href="discover.html">Discover ideas</a>
+        <a class="button primary" href="trip.html"><i class="ti ti-route" aria-hidden="true"></i>Go to My Trip</a>
+        <a class="button" href="discover.html"><i class="ti ti-bulb" aria-hidden="true"></i>Discover ideas</a>
       </div>
+    </section>
+
+    <!-- What SoloGo does: the three result-returning features -->
+    <section aria-labelledby="features-heading">
+      <h2 id="features-heading" class="muted">How SoloGo helps</h2>
+      <ul class="features">
+        <li>
+          <span class="icon-tile"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></span>
+          <div><strong>Filter</strong><span>Only see what fits your free time, energy and budget.</span></div>
+        </li>
+        <li>
+          <span class="icon-tile accent"><i class="ti ti-map-pin" aria-hidden="true"></i></span>
+          <div><strong>Nearest first</strong><span>Sort your ideas by distance from where you are.</span></div>
+        </li>
+        <li>
+          <span class="icon-tile"><i class="ti ti-rss" aria-hidden="true"></i></span>
+          <div><strong>Discover</strong><span>Browse live ideas for Ireland and save them to a trip.</span></div>
+        </li>
+      </ul>
     </section>
   </main>
 </body>

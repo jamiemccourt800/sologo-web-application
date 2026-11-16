@@ -156,43 +156,55 @@ function formatDate(iso) {
 function ideaCard(idea) {
   const li = document.createElement('li');
   li.className = 'activity idea';
+  const body = document.createElement('div');
+  body.className = 'activity-body';
 
   const title = document.createElement('h3');
   title.textContent = idea.title;
 
   const meta = document.createElement('p');
   meta.className = 'activity-meta';
-  meta.textContent = [idea.source, formatDate(idea.published)].filter(Boolean).join(' · ');
+  const source = document.createElement('span');
+  source.append(icon('world'), idea.source);
+  meta.append(source);
+  const when = formatDate(idea.published);
+  if (when) {
+    const date = document.createElement('span');
+    date.append(icon('clock'), when);
+    meta.append(date);
+  }
 
-  li.append(title, meta);
+  body.append(title, meta);
 
   if (idea.snippet) {
     const snippet = document.createElement('p');
     snippet.textContent = idea.snippet;
-    li.append(snippet);
+    body.append(snippet);
   }
 
   const actions = document.createElement('div');
   actions.className = 'button-row';
+
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'primary';
+  save.append(icon('bookmark-plus'), 'Save to trip');
+  save.setAttribute('aria-label', `Save to trip: ${idea.title}`);
+  save.disabled = !hasTrips;
+  save.addEventListener('click', () => saveIdea(idea));
 
   const read = document.createElement('a');
   read.className = 'button';
   read.href = idea.link;
   read.target = '_blank';
   read.rel = 'noopener noreferrer';
-  read.textContent = 'Read article ↗';
+  read.append('Read article', icon('external-link'));
   read.setAttribute('aria-label', `Read article: ${idea.title} (opens in a new tab)`);
 
-  const save = document.createElement('button');
-  save.type = 'button';
-  save.className = 'primary';
-  save.textContent = 'Save to trip';
-  save.setAttribute('aria-label', `Save to trip: ${idea.title}`);
-  save.disabled = !hasTrips;
-  save.addEventListener('click', () => saveIdea(idea));
+  actions.append(save, read);
+  body.append(actions);
 
-  actions.append(read, save);
-  li.append(actions);
+  li.append(iconTile('news'), body);
   return li;
 }
 
