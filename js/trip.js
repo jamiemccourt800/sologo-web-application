@@ -316,6 +316,10 @@ $('activity-form').addEventListener('submit', async (e) => {
   // Browser checks are for usability; the database CHECK constraints are the real guard.
   if (!e.target.reportValidity()) return;
   const row = readActivityForm();
+  if (!row.title) { // "required" accepts a title of only spaces; trimmed, it is empty
+    $('act-title').focus();
+    return showStatus(statusEl, 'Please give the activity a name.', 'error');
+  }
 
   if (editingId) {
     showStatus(statusEl, 'Saving changes…', 'info');
