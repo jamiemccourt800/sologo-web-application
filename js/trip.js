@@ -147,13 +147,18 @@ $('share-trip').addEventListener('click', async () => {
   }
 });
 
-// Trip options menu (<details>): close after a choice, on Escape, or on a click elsewhere
-const tripMenu = $('trip-menu');
-tripMenu.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { tripMenu.open = false; }));
-tripMenu.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && tripMenu.open) { tripMenu.open = false; tripMenu.querySelector('summary').focus(); }
+// Options menus (<details class="menu">: the trip header and each activity).
+// Close after a choice, on Escape, or on a click elsewhere; only one open at a time.
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('details.menu[open]').forEach((m) => {
+    if (!m.contains(e.target) || e.target.closest('.menu-list button')) m.open = false;
+  });
 });
-document.addEventListener('click', (e) => { if (tripMenu.open && !tripMenu.contains(e.target)) tripMenu.open = false; });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const m = e.target.closest && e.target.closest('details.menu[open]');
+  if (m) { m.open = false; m.querySelector('summary').focus(); }
+});
 
 $('show-new-trip').addEventListener('click', () => showNewTripForm(false));
 $('cancel-new-trip').addEventListener('click', () => { $('trip-form').reset(); renderTripPicker(); });
@@ -388,9 +393,9 @@ function directionsUrl(address) {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
 }
 
-function directionsLink(a) {
+function directionsLink(a, asButton = true) { // a quiet link on cards, a button in the map pop-up
   const link = document.createElement('a');
-  link.className = 'button';
+  link.className = asButton ? 'button' : 'action-link';
   link.href = directionsUrl(a.address);
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
@@ -475,20 +480,26 @@ function activityCard(a, row = {}) {
     body.append(dist);
   }
 
+  // Actions: Directions and Source as quiet links; Edit and Delete in a small menu,
+  // so a list of activities is not a wall of buttons (design refine)
+  const actions = document.createElement('div');
+  actions.className = 'card-actions';
+  const links = document.createElement('div');
+  links.className = 'card-links';
+  // Hand off to Google Maps for directions (SoloGo itself does not plan routes)
+  if (a.address) links.append(directionsLink(a, false));
   // Only link to http(s) addresses (the database also enforces this)
   if (a.source_url && /^https?:\/\//i.test(a.source_url)) {
     const link = document.createElement('a');
-    link.className = 'source-link';
+    link.className = 'action-link';
     link.href = a.source_url;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.append('Source', icon('external-link'));
+    link.append(icon('external-link'), 'Source');
     link.setAttribute('aria-label', `Source for ${a.title} (opens in a new tab)`);
-    body.append(link);
+    links.append(link);
   }
 
-  const actions = document.createElement('div');
-  actions.className = 'button-row';
   const edit = document.createElement('button');
   edit.type = 'button';
   edit.append(icon('edit'), 'Edit');
@@ -499,9 +510,16 @@ function activityCard(a, row = {}) {
   del.append(icon('trash'), 'Delete');
   del.setAttribute('aria-label', `Delete ${a.title}`);
   del.addEventListener('click', (e) => deleteActivity(a, e));
-  actions.append(edit, del);
-  // Hand off to Google Maps for directions (SoloGo itself does not plan routes)
-  if (a.address) actions.prepend(directionsLink(a));
+  const menu = document.createElement('details');
+  menu.className = 'menu';
+  const summary = document.createElement('summary');
+  summary.setAttribute('aria-label', `Options for ${a.title}`);
+  summary.append(icon('dots'));
+  const menuList = document.createElement('div');
+  menuList.className = 'menu-list';
+  menuList.append(edit, del);
+  menu.append(summary, menuList);
+  actions.append(links, menu);
   body.append(actions);
 
   li.append(body);
@@ -609,7 +627,7 @@ function deleteActivity(a, event) {
       putBack(a, index);
       showStatus(statusEl, `"${a.title}" restored.`, 'ok');
       // Keyboard users: continue from the restored card
-      const card = document.querySelector(`li.activity[data-id="${a.id}"] .button-row > *`);
+      const card = document.querySelector(`li.activity[data-id="${a.id}"] .card-actions a, li.activity[data-id="${a.id}"] .card-actions summary`);
       if (card) card.focus();
     },
     onExpire: () => removeActivity(a, index),

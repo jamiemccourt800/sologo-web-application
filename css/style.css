@@ -180,7 +180,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Discover idea meta (source, date) */
 .activity-meta { display: flex; flex-wrap: wrap; gap: .15rem .9rem; color: var(--muted); font-size: .9375rem; }
 .activity-meta span { display: inline-flex; align-items: center; gap: .25rem; }
-.activity .source-link { display: inline-flex; align-items: center; gap: .25rem; font-weight: 600; }
+/* Card actions: quiet links on the left, a small options menu on the right */
+.card-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .35rem; }
+.card-links { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; }
+.action-link { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem 0; font-weight: 700; color: var(--link); text-decoration: none; }
+.action-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.card-actions .menu summary { width: 2.25rem; height: 2.25rem; }
 
 /* Decision row: time, energy, cost - the three things SoloGo filters by */
 .decision { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.1rem; font-weight: 600; }
