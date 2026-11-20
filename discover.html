@@ -33,8 +33,11 @@
     </div>
   </header>
 
-  <main>
+  <main class="page-wide">
     <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <div class="split">
+    <div class="split-side">
 
     <!-- ---------- F3: choose a feed, search it, pick a trip to save to ---------- -->
     <section class="card" aria-labelledby="choose-heading">
@@ -64,12 +67,15 @@
       </form>
     </section>
 
+    </div>
+
     <!-- ---------- Results ---------- -->
     <section class="card" aria-labelledby="ideas-heading">
       <h2 id="ideas-heading"><i class="ti ti-rss" aria-hidden="true"></i>Ideas</h2>
       <p class="muted" id="ideas-empty" hidden></p>
       <ul class="activity-list" id="idea-list"></ul>
     </section>
+    </div>
   </main>
 </body>
 </html>

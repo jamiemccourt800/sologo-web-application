@@ -53,32 +53,23 @@
       <div class="status" id="auth-status" role="status" aria-live="polite"></div>
     </section>
 
-    <!-- Shown when signed in -->
-    <section class="card" id="signed-in" hidden>
-      <h2>Welcome back</h2>
-      <p>Signed in as <strong id="user-email"></strong>.</p>
-      <div class="button-row">
-        <a class="button primary" href="trip.html"><i class="ti ti-route" aria-hidden="true"></i>Go to My Trip</a>
-        <a class="button" href="discover.html"><i class="ti ti-bulb" aria-hidden="true"></i>Discover ideas</a>
-      </div>
+    <!-- Shown when signed in: a signpost whose signs are the way in -->
+    <section class="card" id="signed-in" hidden aria-labelledby="welcome-heading">
+      <h2 id="welcome-heading">Welcome back</h2>
+      <p class="muted">Signed in as <strong id="user-email"></strong>.</p>
+      <nav class="signpost" aria-label="Where to next">
+        <a class="sign" href="trip.html"><span>My Trip</span><span class="sign-hint">Pick from your saved activities</span></a>
+        <a class="sign sign-left" href="discover.html"><span>Discover ideas</span><span class="sign-hint">Live ideas for Ireland</span></a>
+      </nav>
     </section>
 
     <!-- What SoloGo does: the three result-returning features -->
-    <section aria-labelledby="features-heading">
-      <h2 id="features-heading" class="muted">How SoloGo helps</h2>
+    <section class="helps" aria-labelledby="features-heading">
+      <h2 id="features-heading">How SoloGo helps</h2>
       <ul class="features">
-        <li>
-          <span class="icon-tile"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i></span>
-          <div><strong>Filter</strong><span>Only see what fits your free time, energy and budget.</span></div>
-        </li>
-        <li>
-          <span class="icon-tile accent"><i class="ti ti-map-pin" aria-hidden="true"></i></span>
-          <div><strong>Nearest first</strong><span>Sort your ideas by distance from where you are.</span></div>
-        </li>
-        <li>
-          <span class="icon-tile"><i class="ti ti-rss" aria-hidden="true"></i></span>
-          <div><strong>Discover</strong><span>Browse live ideas for Ireland and save them to a trip.</span></div>
-        </li>
+        <li><strong>Filter</strong><span>Only see what fits your free time, energy and budget.</span></li>
+        <li><strong>Nearest first</strong><span>Sort your ideas by distance from where you are.</span></li>
+        <li><strong>Discover</strong><span>Browse live ideas for Ireland and save them to a trip.</span></li>
       </ul>
     </section>
   </main>
