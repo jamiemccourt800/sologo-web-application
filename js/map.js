@@ -49,7 +49,8 @@ async function renderMap(list, here) {
     if (!gmap) note.textContent = 'Loading the map…';
     await ensureMap();
     const withAddress = list.filter((a) => a.address);
-    await Promise.allSettled([...new Set(withAddress.map((a) => a.address))].map(geocodeAddress));
+    const lookups = await Promise.allSettled([...new Set(withAddress.map((a) => a.address))].map(geocodeAddress));
+    const lookupFailed = lookups.some((r) => r.status === 'rejected'); // e.g. Google's daily quota reached
     if (thisRun !== mapRun) return;
 
     clearMarkers();
@@ -86,8 +87,8 @@ async function renderMap(list, here) {
     const missing = list.length - pinned;
     note.textContent = list.length === 0 ? ''
       : `${pinned} of ${list.length} activit${list.length === 1 ? 'y' : 'ies'} on the map`
-        + (missing ? ` (${missing} without a usable address)` : '')
-        + (here ? '. Blue dot: you.' : '.') + ' Select a pin for details and directions.';
+        + (missing ? (lookupFailed ? ` (${missing} could not be checked right now; try again later)` : ` (${missing} without a usable address)`) : '')
+        + (here ? '. Blue dot: you.' : '.') + (pinned ? ' Select a pin for details and directions.' : '');
   } catch {
     if (thisRun === mapRun) note.textContent = 'The map could not be loaded right now. The list still works.';
   }
