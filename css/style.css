@@ -265,3 +265,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   padding: .2rem .6rem; border-radius: 999px; font-size: .9rem; font-weight: 600;
   background: var(--info-bg); color: var(--info-text);
 }
+
+/* ---------- Map view ---------- */
+.view-toggle { display: flex; gap: .5rem; margin: .9rem 0 .75rem; }
+.view-toggle button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+/* Google's map and pop-ups are light; color-scheme: light stops dark mode turning
+   Google's own icons (e.g. the pop-up's close X) white on white */
+.activity-map { height: 360px; border-radius: var(--radius-card); border: 1px solid var(--border); overflow: hidden; color-scheme: light; }
+#map-note { margin: 0 0 .6rem; }
+/* Google's pop-up is always white, so its text uses fixed dark colours in both themes */
+.map-popup { color: #16202a; max-width: 15rem; }
+.map-popup p { margin: .25rem 0 .5rem; color: #5a6475; }
+.map-popup .button { color: #0f6e6e; border-color: #0f6e6e; padding: .35rem .8rem; font-size: .9rem; }
+@media (min-width: 40rem) { .activity-map { height: 440px; } }

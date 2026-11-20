@@ -291,6 +291,14 @@ function renderActivities() {
   $('filter-empty').hidden = !hasAny || list.length > 0;
   $('filter-count').textContent = hasAny && filtering
     ? `Showing ${list.length} of ${activities.length} activities` : '';
+
+  // Map view (map.js): same filtered list, drawn as pins instead of cards
+  const onMap = mapShown && hasAny;
+  $('view-toggle').hidden = !hasAny;
+  $('activity-list').hidden = onMap;
+  $('activity-map').hidden = !onMap || list.length === 0; // no empty map under "No activities match"
+  $('map-note').hidden = !onMap;
+  if (onMap) renderMap(list, distanceMode && distanceMode.here);
 }
 
 // ---------- F1 Filter form ----------
