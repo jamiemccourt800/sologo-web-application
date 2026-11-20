@@ -69,7 +69,6 @@ function renderTripPicker() {
   $('trip-picker').hidden = false;
   $('trip-form').hidden = true;
   $('activities-card').hidden = false;
-  $('activity-card').hidden = false;
 }
 
 function showNewTripForm(noTrips = false) {
@@ -79,7 +78,6 @@ function showNewTripForm(noTrips = false) {
   $('trip-picker').hidden = true;
   if (noTrips) {
     $('activities-card').hidden = true;
-    $('activity-card').hidden = true;
     currentTripId = null;
     updateHero();
   }
@@ -148,6 +146,14 @@ $('share-trip').addEventListener('click', async () => {
     showStatus(statusEl, 'Sharing is not available in this browser. Please try another browser.', 'error');
   }
 });
+
+// Trip options menu (<details>): close after a choice, on Escape, or on a click elsewhere
+const tripMenu = $('trip-menu');
+tripMenu.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { tripMenu.open = false; }));
+tripMenu.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && tripMenu.open) { tripMenu.open = false; tripMenu.querySelector('summary').focus(); }
+});
+document.addEventListener('click', (e) => { if (tripMenu.open && !tripMenu.contains(e.target)) tripMenu.open = false; });
 
 $('show-new-trip').addEventListener('click', () => showNewTripForm(false));
 $('cancel-new-trip').addEventListener('click', () => { $('trip-form').reset(); renderTripPicker(); });
@@ -246,13 +252,17 @@ async function refreshWeather() {
 
   try {
     $('weather-note').textContent = 'Getting the weather forecast…';
-    await Promise.allSettled([...new Set(withAddress.map((a) => a.address))].map(geocodeAddress));
+    const lookups = await Promise.allSettled([...new Set(withAddress.map((a) => a.address))].map(geocodeAddress));
+    const lookupFailed = lookups.some((r) => r.status === 'rejected'); // e.g. Google's daily quota reached
     const located = withAddress
       .map((a) => ({ a, place: cachedPlace(a.address) }))
       .filter((x) => x.place && 'lat' in x.place);
     if (thisRun !== weatherRun) return;
     if (located.length === 0) {
-      $('weather-note').textContent = 'No activity address could be found, so there is no forecast.';
+      // Only blame the addresses when Google actually answered for them
+      $('weather-note').textContent = lookupFailed
+        ? 'The weather forecast is not available right now. Please try again later.'
+        : 'No activity address could be found, so there is no forecast.';
       return;
     }
     const days = await fetchForecast(located.map((x) => x.place), trip.trip_date);
@@ -284,7 +294,7 @@ function renderActivities() {
   $('activity-list').replaceChildren(...rows.map((row) => activityCard(row.activity, row)));
   $('distance-note').textContent = distanceMode ? distanceNote(distanceMode.here.accuracy) : '';
   $('normal-order').hidden = !distanceMode;
-  $('sort-distance-label').textContent = distanceMode ? 'Update distances' : 'Sort by distance';
+  $('sort-distance-label').textContent = distanceMode ? 'Update distances' : 'Nearest first';
   updateHero();
   $('activities-empty').hidden = hasAny;
   $('filter-form').hidden = !hasAny;
@@ -515,28 +525,46 @@ $('activity-form').addEventListener('submit', async (e) => {
   // Browser checks are for usability; the database CHECK constraints are the real guard.
   if (!e.target.reportValidity()) return;
   const row = readActivityForm();
+  // Messages go inside the dialog while it is open (the page status is behind it)
+  const formStatus = $('act-status');
   if (!row.title) { // "required" accepts a title of only spaces; trimmed, it is empty
     $('act-title').focus();
-    return showStatus(statusEl, 'Please give the activity a name.', 'error');
+    return showStatus(formStatus, 'Please give the activity a name.', 'error');
   }
 
+  let message;
   if (editingId) {
-    showStatus(statusEl, 'Saving changes…', 'info');
+    showStatus(formStatus, 'Saving changes…', 'info');
     const { data, error } = await db.from('activities').update(row).eq('id', editingId).select().single();
-    if (error) return showStatus(statusEl, `Could not save changes: ${error.message}`, 'error');
+    if (error) return showStatus(formStatus, `Could not save changes: ${error.message}`, 'error');
     activities = activities.map((a) => (a.id === data.id ? data : a)); // use the returned row, no reload
-    showStatus(statusEl, `"${data.title}" updated.`, 'ok');
+    message = `"${data.title}" updated.`;
   } else {
-    showStatus(statusEl, 'Adding activity…', 'info');
+    showStatus(formStatus, 'Adding activity…', 'info');
     const { data, error } = await db.from('activities')
       .insert({ ...row, trip_id: currentTripId }).select().single();
-    if (error) return showStatus(statusEl, `Could not add activity: ${error.message}`, 'error');
+    if (error) return showStatus(formStatus, `Could not add activity: ${error.message}`, 'error');
     activities.push(data);
-    showStatus(statusEl, `"${data.title}" added.`, 'ok');
+    message = `"${data.title}" added.`;
   }
-  resetActivityForm();
+  closeActivityDialog(); // also resets the form
+  showStatus(statusEl, message, 'ok');
   refreshWeather(); // the address may be new or changed
 });
+
+// ---------- Add / edit dialog ----------
+const activityDialog = $('activity-dialog');
+function openActivityDialog(focusId = 'act-title') {
+  if (!activityDialog.open) activityDialog.showModal();
+  $(focusId).focus();
+}
+function closeActivityDialog() {
+  if (activityDialog.open) activityDialog.close();
+}
+// Any way of closing (Cancel, X, Escape) returns the form to "Add" mode
+activityDialog.addEventListener('close', resetActivityForm);
+$('add-activity').addEventListener('click', () => { resetActivityForm(); openActivityDialog(); });
+$('act-close').addEventListener('click', closeActivityDialog);
 
 function startEdit(a) {
   editingId = a.id;
@@ -549,8 +577,7 @@ function startEdit(a) {
   $('act-source').value = a.source_url || '';
   $('activity-form-heading').textContent = 'Edit activity';
   $('act-submit').textContent = 'Save changes';
-  $('act-cancel').hidden = false;
-  $('act-title').focus();
+  openActivityDialog();
 }
 
 function resetActivityForm() {
@@ -560,10 +587,10 @@ function resetActivityForm() {
   $('act-source-note').hidden = true;
   $('activity-form-heading').textContent = 'Add an activity';
   $('act-submit').textContent = 'Add activity';
-  $('act-cancel').hidden = true;
+  showStatus($('act-status'), '');
 }
 
-$('act-cancel').addEventListener('click', resetActivityForm);
+$('act-cancel').addEventListener('click', closeActivityDialog);
 
 // Delete with Undo: the card goes at once, but the database delete only runs
 // when the toast ends (6 s, a new toast, switching trip or leaving the page).
@@ -624,8 +651,7 @@ function applyPendingIdea() {
   const note = $('act-source-note');
   note.textContent = `Idea from ${idea.source || 'Discover'}: add duration, cost and energy, then save.`;
   note.hidden = false;
-  $('activity-card').scrollIntoView(); // jump straight to the form
-  $('act-duration').focus({ preventScroll: true });
+  openActivityDialog('act-duration'); // straight to the first empty field
 }
 
 // ---------- Start ----------

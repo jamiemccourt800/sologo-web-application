@@ -23,7 +23,7 @@
 <body>
   <header class="hero">
     <nav class="site-nav" aria-label="Main">
-      <a class="brand" href="index.html"><i class="ti ti-compass" aria-hidden="true"></i> SoloGo</a>
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="2" width="2.6" height="20" rx="1" fill="currentColor"/><path d="M6.6 4.5h11.2l3.7 4-3.7 4H6.6z" fill="currentColor"/><path d="M6.6 13.5h8.4l-2.8 3.4 2.8 3.4H6.6z" fill="currentColor" opacity=".55"/></svg>SoloGo</a>
       <ul>
         <li><a class="nav-link" href="index.html"><i class="ti ti-home" aria-hidden="true"></i>Home</a></li>
         <li><a class="nav-link" href="trip.html" aria-current="page"><i class="ti ti-route" aria-hidden="true"></i>My Trip</a></li>
@@ -38,28 +38,37 @@
     </div>
   </header>
 
-  <main>
+  <main class="trip-main">
     <div class="status" id="status" role="status" aria-live="polite"></div>
 
-    <!-- ---------- Trip picker ---------- -->
-    <section class="card" aria-labelledby="trip-heading">
-      <h2 id="trip-heading"><i class="ti ti-map-2" aria-hidden="true"></i>Trip</h2>
+    <div class="trip-layout">
+      <!-- Left on desktop, top on phones: the trip, then "what fits" -->
+      <div class="trip-panel">
+        <section class="trip-header" aria-labelledby="trip-heading">
+          <h2 id="trip-heading" class="visually-hidden">Trip</h2>
+          <span class="skeleton-bar field" id="trip-loading" aria-hidden="true" hidden></span>
+          <div id="trip-picker" hidden>
+            <div class="trip-title-row">
+              <label for="trip-select" class="visually-hidden">Current trip</label>
+              <select id="trip-select" class="trip-select"></select>
+            </div>
+            <p class="trip-notes" id="trip-notes"></p>
+            <div class="trip-date-row">
+              <label for="trip-date"><i class="ti ti-calendar" aria-hidden="true"></i><span class="visually-hidden">Trip </span>Date</label>
+              <input id="trip-date" type="date">
+              <details class="menu" id="trip-menu">
+                  <summary aria-label="Trip options"><i class="ti ti-dots" aria-hidden="true"></i></summary>
+                  <div class="menu-list">
+                    <button type="button" id="share-trip"><i class="ti ti-share" aria-hidden="true"></i>Share trip</button>
+                    <button type="button" id="show-new-trip"><i class="ti ti-plus" aria-hidden="true"></i>New trip</button>
+                    <button type="button" id="delete-trip"><i class="ti ti-trash" aria-hidden="true"></i>Delete trip</button>
+                  </div>
+                </details>
+            </div>
+            <p class="hint" id="weather-note" aria-live="polite"></p>
+          </div>
 
-      <span class="skeleton-bar field" id="trip-loading" aria-hidden="true" hidden></span>
-      <div id="trip-picker" hidden>
-        <label for="trip-select">Current trip</label>
-        <select id="trip-select"></select>
-        <p class="hint" id="trip-notes"></p>
-        <label for="trip-date">Trip date <span class="muted">(optional, shows the weather forecast)</span></label>
-        <input id="trip-date" type="date">
-        <div class="button-row">
-          <button type="button" id="share-trip"><i class="ti ti-share" aria-hidden="true"></i>Share trip</button>
-          <button type="button" id="show-new-trip"><i class="ti ti-plus" aria-hidden="true"></i>New trip</button>
-          <button type="button" id="delete-trip"><i class="ti ti-trash" aria-hidden="true"></i>Delete trip</button>
-        </div>
-      </div>
-
-      <form id="trip-form" hidden>
+          <form id="trip-form" hidden>
         <p class="muted" id="no-trips-msg" hidden>You have no trips yet. Create one to start saving activities.</p>
         <label for="trip-name">Trip name</label>
         <input id="trip-name" maxlength="80" required placeholder="e.g. West of Ireland weekend">
@@ -72,61 +81,69 @@
           <button type="button" id="cancel-new-trip">Cancel</button>
         </div>
       </form>
-    </section>
+        </section>
 
-    <!-- ---------- Activities ---------- -->
-    <section class="card" id="activities-card" hidden aria-labelledby="activities-heading">
-      <h2 id="activities-heading" tabindex="-1"><i class="ti ti-list" aria-hidden="true"></i>Saved activities</h2>
-      <p class="muted" id="activities-empty" hidden>No activities saved for this trip yet. Add one below.</p>
-
-      <!-- F1 Filter: runs in the browser on the activities already loaded (no network requests) -->
-      <form id="filter-form" class="filter-form" hidden aria-labelledby="filter-heading">
-        <h3 id="filter-heading"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>Find an activity</h3>
-        <div class="field-grid filter-grid">
-          <div>
-            <label for="f-time">Free time (min)</label>
-            <input id="f-time" type="number" min="1" max="1440" step="1" inputmode="numeric" placeholder="Any">
-          </div>
-          <div>
-            <label for="f-energy">My energy</label>
-            <select id="f-energy">
-              <option value="">Any</option>
-              <option value="1">Low</option>
-              <option value="2">Medium</option>
-              <option value="3">High</option>
+        <!-- F1 Filter as a sentence: runs in the browser on the activities already loaded -->
+        <form id="filter-form" class="filter-form" hidden aria-labelledby="filter-heading">
+          <h3 id="filter-heading">What fits right now?</h3>
+          <p class="sentence">
+            <span class="clause">I have
+            <select id="f-time" aria-label="Free time">
+              <option value="">any time</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="90">1½ hours</option>
+              <option value="120">2 hours</option>
+              <option value="180">3 hours</option>
+              <option value="240">4 hours</option>
+              <option value="1440">all day</option>
             </select>
+            free,</span>
+            <span class="clause"><select id="f-energy" aria-label="My energy">
+              <option value="">any</option>
+              <option value="1">low</option>
+              <option value="2">medium</option>
+              <option value="3">high</option>
+            </select>
+            energy,</span>
+            <span class="clause">and <span class="money">€<input id="f-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="any" aria-label="Budget in euro"></span>
+            to spend.</span>
+          </p>
+          <div class="button-row">
+            <!-- F2: asks for location only when clicked -->
+            <button type="button" id="sort-distance" class="accent"><i class="ti ti-map-pin" aria-hidden="true"></i><span id="sort-distance-label">Nearest first</span></button>
+            <button type="button" id="normal-order" hidden><i class="ti ti-arrows-sort" aria-hidden="true"></i>Normal order</button>
+            <button type="reset">Clear</button>
           </div>
-          <div>
-            <label for="f-cost">Budget (€)</label>
-            <input id="f-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Any">
-          </div>
-        </div>
-        <p class="hint">Leave a box on "Any" to ignore it.</p>
-        <div class="button-row">
-          <!-- F2: asks for location only when clicked -->
-          <button type="button" id="sort-distance" class="accent"><i class="ti ti-map-pin" aria-hidden="true"></i><span id="sort-distance-label">Sort by distance</span></button>
-          <button type="button" id="normal-order" hidden><i class="ti ti-arrows-sort" aria-hidden="true"></i>Normal order</button>
-          <button type="reset">Clear filters</button>
-        </div>
-        <p class="hint" id="filter-count" aria-live="polite"></p>
-        <p class="hint" id="distance-note"></p>
-        <p class="hint" id="weather-note" aria-live="polite"></p>
-      </form>
-
-      <p class="muted" id="filter-empty" hidden>No activities match. Try more time, a higher energy level or a bigger budget.</p>
-      <!-- Map view (enhancement): same activities as the list, filters apply -->
-      <div class="view-toggle" id="view-toggle" role="group" aria-label="Show activities as" hidden>
-        <button type="button" id="view-list" aria-pressed="true"><i class="ti ti-list" aria-hidden="true"></i>List</button>
-        <button type="button" id="view-map" aria-pressed="false"><i class="ti ti-map-2" aria-hidden="true"></i>Map</button>
+          <p class="hint" id="filter-count" aria-live="polite"></p>
+          <p class="hint" id="distance-note"></p>
+        </form>
       </div>
-      <p class="hint" id="map-note" aria-live="polite" hidden></p>
-      <div class="activity-map" id="activity-map" role="region" aria-label="Map of activities" hidden></div>
-      <ul class="activity-list" id="activity-list"></ul>
-    </section>
 
-    <!-- ---------- Add / edit activity ---------- -->
-    <section class="card" id="activity-card" hidden aria-labelledby="activity-form-heading">
-      <h2><i class="ti ti-plus" aria-hidden="true"></i><span id="activity-form-heading">Add an activity</span></h2>
+      <!-- Right on desktop: the activities -->
+      <section class="card list-card" id="activities-card" hidden aria-labelledby="activities-heading">
+        <div class="list-toolbar">
+          <h2 id="activities-heading" tabindex="-1">Activities</h2>
+          <button type="button" id="add-activity" class="primary"><i class="ti ti-plus" aria-hidden="true"></i>Add activity</button>
+          <div class="view-toggle" id="view-toggle" role="group" aria-label="Show activities as" hidden>
+            <button type="button" id="view-list" aria-pressed="true"><i class="ti ti-list" aria-hidden="true"></i>List</button>
+            <button type="button" id="view-map" aria-pressed="false"><i class="ti ti-map-2" aria-hidden="true"></i>Map</button>
+          </div>
+        </div>
+        <p class="muted" id="activities-empty" hidden>No activities saved for this trip yet. Press Add activity to save your first one.</p>
+        <p class="muted" id="filter-empty" hidden>Nothing fits yet. Try more time, more energy or a bigger budget.</p>
+        <p class="hint" id="map-note" aria-live="polite" hidden></p>
+        <div class="activity-map" id="activity-map" role="region" aria-label="Map of activities" hidden></div>
+        <ul class="activity-list" id="activity-list"></ul>
+      </section>
+    </div>
+
+    <!-- ---------- Add / edit activity: a dialog, so the list stays the focus ---------- -->
+    <dialog class="sheet" id="activity-dialog" aria-labelledby="activity-form-heading">
+      <div class="sheet-head">
+        <h2 id="activity-form-heading">Add an activity</h2>
+        <button type="button" class="icon-button" id="act-close" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
       <form id="activity-form">
         <label for="act-title">Activity</label>
         <input id="act-title" maxlength="120" required placeholder="e.g. Walk the Cliffs of Moher">
@@ -164,12 +181,13 @@
         <input id="act-source" type="hidden">
         <p class="hint" id="act-source-note" hidden></p>
 
+        <p class="status" id="act-status" role="status" aria-live="polite"></p>
         <div class="button-row">
           <button type="submit" class="primary" id="act-submit">Add activity</button>
-          <button type="button" id="act-cancel" hidden>Cancel edit</button>
+          <button type="button" id="act-cancel">Cancel</button>
         </div>
       </form>
-    </section>
+    </dialog>
   </main>
 </body>
 </html>
