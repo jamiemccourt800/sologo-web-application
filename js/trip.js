@@ -582,6 +582,7 @@ function closeActivityDialog() {
 // Any way of closing (Cancel, X, Escape) returns the form to "Add" mode
 activityDialog.addEventListener('close', resetActivityForm);
 $('add-activity').addEventListener('click', () => { resetActivityForm(); openActivityDialog(); });
+$('first-activity').addEventListener('click', () => { resetActivityForm(); openActivityDialog(); });
 $('act-close').addEventListener('click', closeActivityDialog);
 
 function startEdit(a) {

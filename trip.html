@@ -130,7 +130,13 @@
             <button type="button" id="view-map" aria-pressed="false"><i class="ti ti-map-2" aria-hidden="true"></i>Map</button>
           </div>
         </div>
-        <p class="muted" id="activities-empty" hidden>No activities saved for this trip yet. Press Add activity to save your first one.</p>
+        <!-- Empty trip: a blank fingerpost pointing to the first step -->
+        <div class="empty-trip" id="activities-empty" hidden>
+          <p class="muted">No activities in this trip yet.</p>
+          <div class="signpost">
+            <button type="button" class="sign" id="first-activity"><span>Your first activity</span><span class="sign-hint">Add something you would like to do</span></button>
+          </div>
+        </div>
         <p class="muted" id="filter-empty" hidden>Nothing fits yet. Try more time, more energy or a bigger budget.</p>
         <p class="hint" id="map-note" aria-live="polite" hidden></p>
         <div class="activity-map" id="activity-map" role="region" aria-label="Map of activities" hidden></div>

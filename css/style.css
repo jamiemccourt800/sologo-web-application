@@ -270,6 +270,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   clip-path: polygon(1.3rem 0, 100% 0, 100% 100%, 1.3rem 100%, 0 50%);
 }
 .sign-hint { font-size: .9375rem; font-weight: 500; }
+/* the same sign as a <button> (empty trip): undo the general button look */
+button.sign { align-items: flex-start; justify-content: center; text-align: left; border-radius: 0; font: inherit; font-size: 1.125rem; font-weight: 800; cursor: pointer; }
+button.sign:hover:not(:disabled) { background: #ffffff; }
+.empty-trip .signpost { margin-bottom: .5rem; }
 .sign:hover { background: #ffffff; }
 .sign:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
 /* clip-path would cut an outside outline, so the focus ring is drawn inside the sign */
