@@ -139,6 +139,36 @@ function activityIcon(title) {
   return match ? match[1] : 'map-pin';
 }
 
+// ---------- Loading placeholders ----------
+// Grey shimmering cards shown in a list while its data loads. They are hidden
+// from screen readers (aria-hidden); the list is marked aria-busy and the status
+// area still says "Loading…" in words.
+function skeletonCards(count = 3) {
+  return Array.from({ length: count }, () => {
+    const li = document.createElement('li');
+    li.className = 'activity skeleton';
+    li.setAttribute('aria-hidden', 'true');
+    const tile = document.createElement('span');
+    tile.className = 'icon-tile';
+    const body = document.createElement('div');
+    body.className = 'activity-body';
+    body.append(...['title', '', 'short'].map((size) => {
+      const bar = document.createElement('span');
+      bar.className = `skeleton-bar ${size}`.trim();
+      return bar;
+    }));
+    li.append(tile, body);
+    return li;
+  });
+}
+
+function showLoading(listEl, count) {
+  listEl.setAttribute('aria-busy', 'true');
+  listEl.replaceChildren(...skeletonCards(count));
+}
+
+function doneLoading(listEl) { listEl.removeAttribute('aria-busy'); }
+
 // Square icon tile shown on the left of activity and idea cards.
 function iconTile(name) {
   const tile = document.createElement('span');

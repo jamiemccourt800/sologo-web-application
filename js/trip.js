@@ -23,8 +23,17 @@ function lastTrip() { try { return localStorage.getItem(LAST_TRIP_KEY); } catch 
 
 async function loadTrips() {
   showStatus(statusEl, 'Loading your trips…', 'info');
+  // Placeholders: a bar where the trip picker goes, and cards in the activity list
+  $('trip-loading').hidden = false;
+  $('activities-card').hidden = false;
+  showActivityPlaceholders();
   const { data, error } = await db.from('trips').select('id, name, notes').order('created_at');
-  if (error) return showStatus(statusEl, `Could not load trips: ${error.message}`, 'error');
+  $('trip-loading').hidden = true;
+  doneLoading($('activity-list')); // loadActivities shows its own placeholders next
+  if (error) {
+    $('activities-card').hidden = true;
+    return showStatus(statusEl, `Could not load trips: ${error.message}`, 'error');
+  }
   showStatus(statusEl, '');
   trips = data;
 
@@ -129,11 +138,24 @@ $('delete-trip').addEventListener('click', async () => {
 
 // ---------- Activities ----------
 
+// Placeholder cards; hide the "empty" messages and the filter until real data arrives
+function showActivityPlaceholders() {
+  showLoading($('activity-list'));
+  ['activities-empty', 'filter-empty', 'filter-form', 'normal-order'].forEach((id) => { $(id).hidden = true; });
+  $('filter-count').textContent = '';
+  $('distance-note').textContent = '';
+}
+
 async function loadActivities() {
   showStatus(statusEl, 'Loading activities…', 'info');
+  showActivityPlaceholders();
   const { data, error } = await db.from('activities')
     .select('*').eq('trip_id', currentTripId).order('created_at');
-  if (error) return showStatus(statusEl, `Could not load activities: ${error.message}`, 'error');
+  doneLoading($('activity-list'));
+  if (error) {
+    $('activity-list').replaceChildren();
+    return showStatus(statusEl, `Could not load activities: ${error.message}`, 'error');
+  }
   showStatus(statusEl, '');
   activities = data;
   distanceMode = null; // a different trip starts in normal order
@@ -204,14 +226,19 @@ const DISTANCE_PROBLEMS = {
 
 $('sort-distance').addEventListener('click', async () => {
   const btn = $('sort-distance');
+  const btnIcon = btn.querySelector('.ti');
   btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  btnIcon.className = 'ti ti-loader-2 spin'; // spinning icon while busy
+  $('sort-distance-label').textContent = 'Finding you…';
   try {
-    showStatus(statusEl, 'Finding your location…', 'info');
+    showStatus(statusEl, 'Finding your location… this can take up to 15 seconds.', 'info');
     const here = await getPosition();
 
     // Look up every address once (cached), so distances survive filter changes
     const addresses = [...new Set(activities.filter((a) => a.address).map((a) => a.address))];
-    showStatus(statusEl, `Finding ${addresses.length} activity address${addresses.length === 1 ? '' : 'es'}…`, 'info');
+    $('sort-distance-label').textContent = 'Checking addresses…';
+    showStatus(statusEl, `Found you. Checking ${addresses.length} activity address${addresses.length === 1 ? '' : 'es'}…`, 'info');
     const results = await Promise.allSettled(addresses.map(geocodeAddress));
     const failed = results.filter((r) => r.status === 'rejected').length;
 
@@ -222,7 +249,9 @@ $('sort-distance').addEventListener('click', async () => {
     showStatus(statusEl, err.message, 'error');
   } finally {
     btn.disabled = false;
-    renderActivities();
+    btn.removeAttribute('aria-busy');
+    btnIcon.className = 'ti ti-map-pin';
+    renderActivities(); // also resets the button label
   }
 });
 

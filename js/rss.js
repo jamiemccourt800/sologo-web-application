@@ -95,16 +95,21 @@ async function loadFeed(key, { refresh = false } = {}) {
 
   showStatus(statusEl, 'Loading ideas…', 'info');
   $('refresh').disabled = true;
+  showLoading($('idea-list'));
+  $('ideas-empty').hidden = true;
+  $('feed-info').textContent = '';
   try {
     const xml = await fetchFeedXml(key);
     const items = parseFeed(xml); // parse before saving, so a broken feed is never cached
     if (thisLoad !== loadCount) return;
+    doneLoading($('idea-list'));
     const fetchedAt = Date.now();
     storage.set(sessionStorage, CACHE_PREFIX + key, JSON.stringify({ xml, fetchedAt }));
     showStatus(statusEl, '');
     showIdeas(items, fetchedAt, false);
   } catch (err) {
     if (thisLoad !== loadCount) return;
+    doneLoading($('idea-list'));
     ideas = [];
     feedFailed = true;
     $('feed-info').textContent = '';
