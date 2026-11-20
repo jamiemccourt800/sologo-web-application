@@ -30,10 +30,90 @@ function setupNav(user) {
   if (!btn) return;
   btn.hidden = !user;
   btn.addEventListener('click', async () => {
+    await finishToast(); // complete a pending delete while still signed in
     await db.auth.signOut();
     location.href = 'index.html';
   });
 }
+
+// ---------- Toast with an optional action button (used for Undo) ----------
+// One live region exists from page load, so screen readers announce each toast.
+// Only one toast at a time: a new toast (or finishToast) ends the old one first,
+// which runs its onExpire. The timer pauses while the mouse is over the toast or
+// keyboard focus is inside it (WCAG 2.2.1 timing adjustable); Escape ends it early.
+// If focus was inside when it closes, focus moves to returnFocus (not lost).
+const toastRegion = document.createElement('div');
+toastRegion.className = 'toast-region';
+toastRegion.setAttribute('role', 'status');
+toastRegion.setAttribute('aria-live', 'polite');
+document.body.append(toastRegion);
+let activeToast = null;
+
+// Returns the onExpire promise (if any), so callers can wait for it to finish.
+function finishToast() { return activeToast ? activeToast.finish() : undefined; }
+
+function showToast(message, { actionLabel, onAction, onExpire, returnFocus, duration = 6000 } = {}) {
+  finishToast();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  const text = document.createElement('span');
+  text.textContent = message;
+  el.append(text);
+
+  let done = false, timer = null, remaining = duration, startedAt = 0;
+  let hovered = false, focused = false;
+  const close = () => {
+    done = true;
+    clearTimeout(timer);
+    const hadFocus = el.contains(document.activeElement);
+    el.remove();
+    activeToast = null;
+    if (hadFocus && returnFocus) returnFocus.focus();
+  };
+  const toast = {
+    finish() { if (done) return; close(); return onExpire ? onExpire() : undefined; }, // time ran out, or replaced
+    act()    { if (done) return; close(); if (onAction) onAction(); }, // action button pressed
+  };
+  const run = () => { startedAt = Date.now(); timer = setTimeout(toast.finish, remaining); };
+  const update = () => { // pause while hovered or focused, otherwise count down
+    if (done) return;
+    if (timer) { clearTimeout(timer); timer = null; remaining -= Date.now() - startedAt; }
+    if (!hovered && !focused) run();
+  };
+  el.addEventListener('mouseenter', () => { hovered = true; update(); });
+  el.addEventListener('mouseleave', () => { hovered = false; update(); });
+  el.addEventListener('focusin', () => { focused = true; update(); });
+  el.addEventListener('focusout', (e) => { if (!el.contains(e.relatedTarget)) { focused = false; update(); } });
+  el.addEventListener('keydown', (e) => { if (e.key === 'Escape') toast.finish(); });
+
+  let button = null;
+  if (actionLabel) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = actionLabel;
+    button.addEventListener('click', toast.act);
+    el.append(button);
+  }
+  toastRegion.append(el);
+  activeToast = toast;
+  run();
+  return { toast, button };
+}
+
+// Leaving or hiding the page ends the toast, so a pending action is not lost.
+document.addEventListener('visibilitychange', () => { if (document.hidden) finishToast(); });
+
+// Clicking a link to another SoloGo page while a toast shows: finish its action
+// first (e.g. the pending delete), then go. Otherwise the browser cancels the
+// request as the page closes. New-tab links and modified clicks are left alone.
+document.addEventListener('click', async (e) => {
+  const link = e.target.closest('a[href]');
+  if (!activeToast || !link || link.target === '_blank' || link.origin !== location.origin
+      || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  await finishToast();
+  location.href = link.href;
+});
 
 // ---------- Icons (Tabler icon font) ----------
 // Decorative icon element; hidden from screen readers because the text next to it says the same thing.

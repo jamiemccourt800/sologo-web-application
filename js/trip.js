@@ -101,6 +101,7 @@ $('show-new-trip').addEventListener('click', () => showNewTripForm(false));
 $('cancel-new-trip').addEventListener('click', () => { $('trip-form').reset(); renderTripPicker(); });
 
 $('trip-select').addEventListener('change', async (e) => {
+  finishToast(); // complete any pending delete before the list changes
   currentTripId = e.target.value;
   rememberTrip(currentTripId);
   resetActivityForm();
@@ -111,6 +112,7 @@ $('trip-select').addEventListener('change', async (e) => {
 $('delete-trip').addEventListener('click', async () => {
   const trip = trips.find((t) => t.id === currentTripId);
   if (!trip || !confirm(`Delete "${trip.name}" and all its activities? This cannot be undone.`)) return;
+  finishToast();
 
   showStatus(statusEl, 'Deleting trip…', 'info');
   const { error } = await db.from('trips').delete().eq('id', trip.id);
@@ -247,6 +249,7 @@ function directionsLink(a) {
 function activityCard(a, row = {}) {
   const li = document.createElement('li');
   li.className = 'activity';
+  li.dataset.id = a.id;
   const body = document.createElement('div');
   body.className = 'activity-body';
 
@@ -309,7 +312,7 @@ function activityCard(a, row = {}) {
   del.type = 'button';
   del.append(icon('trash'), 'Delete');
   del.setAttribute('aria-label', `Delete ${a.title}`);
-  del.addEventListener('click', () => deleteActivity(a));
+  del.addEventListener('click', (e) => deleteActivity(a, e));
   actions.append(edit, del);
   // Hand off to Google Maps for directions (SoloGo itself does not plan routes)
   if (a.address) actions.prepend(directionsLink(a));
@@ -386,15 +389,45 @@ function resetActivityForm() {
 
 $('act-cancel').addEventListener('click', resetActivityForm);
 
-async function deleteActivity(a) {
-  if (!confirm(`Delete "${a.title}"?`)) return;
-  showStatus(statusEl, 'Deleting…', 'info');
-  const { error } = await db.from('activities').delete().eq('id', a.id);
-  if (error) return showStatus(statusEl, `Could not delete: ${error.message}`, 'error');
-  activities = activities.filter((x) => x.id !== a.id);
+// Delete with Undo: the card goes at once, but the database delete only runs
+// when the toast ends (6 s, a new toast, switching trip or leaving the page).
+// Undo simply puts the card back, so nothing is sent to the database.
+function deleteActivity(a, event) {
+  const index = activities.findIndex((x) => x.id === a.id);
+  if (index === -1) return;
+  activities.splice(index, 1);
   if (editingId === a.id) resetActivityForm();
   renderActivities();
-  showStatus(statusEl, `"${a.title}" deleted.`, 'ok');
+  showStatus(statusEl, '');
+
+  const { button } = showToast(`"${a.title}" deleted.`, {
+    actionLabel: 'Undo',
+    onAction: () => {
+      putBack(a, index);
+      showStatus(statusEl, `"${a.title}" restored.`, 'ok');
+      // Keyboard users: continue from the restored card
+      const card = document.querySelector(`li.activity[data-id="${a.id}"] .button-row > *`);
+      if (card) card.focus();
+    },
+    onExpire: () => removeActivity(a, index),
+    returnFocus: $('activities-heading'),
+  });
+  // Keyboard press (click event with detail 0): the Delete button has gone, so
+  // move focus to Undo. This also pauses the timer until focus moves on.
+  if (event && event.detail === 0) button.focus();
+}
+
+function putBack(a, index) {
+  if (a.trip_id !== currentTripId || activities.some((x) => x.id === a.id)) return;
+  activities.splice(Math.min(index, activities.length), 0, a);
+  renderActivities();
+}
+
+async function removeActivity(a, index) {
+  const { error } = await db.from('activities').delete().eq('id', a.id);
+  if (!error) return;
+  putBack(a, index); // keep the list in step with the database
+  showStatus(statusEl, `Could not delete "${a.title}": ${error.message}`, 'error');
 }
 
 // ---------- Idea saved from Discover (F3) ----------

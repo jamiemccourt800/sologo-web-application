@@ -218,3 +218,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .features li { flex-direction: column; align-items: flex-start; }
 }
+
+/* ---------- Toast with Undo (inverted colours work in light and dark mode) ---------- */
+.toast-region {
+  position: fixed; left: 0; right: 0; bottom: 1rem; z-index: 10;
+  display: flex; justify-content: center; padding: 0 1rem; pointer-events: none;
+}
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: .9rem; max-width: 32rem;
+  background: var(--text); color: var(--surface); padding: .6rem .6rem .6rem 1rem;
+  border-radius: var(--radius); box-shadow: 0 6px 20px rgb(0 0 0 / .25);
+  animation: toast-in .2s ease-out;
+}
+.toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast button { flex-shrink: 0; background: transparent; color: inherit; border-color: currentColor; padding: .3rem .9rem; }
+.toast button:hover:not(:disabled) { background: rgb(127 127 127 / .3); }
+@keyframes toast-in { from { transform: translateY(1rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
