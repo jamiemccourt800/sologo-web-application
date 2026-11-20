@@ -427,6 +427,10 @@ button.sign:hover:not(:disabled) { background: #ffffff; }
 .search-box input { margin: 0; padding-left: 2.2rem; }
 .search-row #refresh { flex: none; padding: .62rem .85rem; }
 
+/* ---------- Credits footer ---------- */
+.site-footer { max-width: 44rem; margin: 0 auto; padding: .5rem 1rem 2rem; color: var(--muted); font-size: .875rem; }
+.site-footer p { margin: 0; }
+
 /* ---------- Activities toolbar ---------- */
 .list-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .6rem; }
 .list-toolbar h2 { margin: 0 auto 0 0; }
@@ -467,5 +471,5 @@ dialog.sheet::backdrop { background: rgb(10 20 20 / .55); }
   .split-side { position: sticky; top: 1rem; }
   .split-side .field-grid { grid-template-columns: 1fr; }  /* narrow side column: one field per row */
   /* the header lines up with the wider My Trip page */
-  .hero:has(+ .page-wide) .site-nav, .hero:has(+ .page-wide) .hero-inner { max-width: 72rem; }
+  .hero:has(+ .page-wide) .site-nav, .hero:has(+ .page-wide) .hero-inner, .page-wide + .site-footer { max-width: 72rem; }
 }
