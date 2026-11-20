@@ -27,7 +27,7 @@ async function loadTrips() {
   $('trip-loading').hidden = false;
   $('activities-card').hidden = false;
   showActivityPlaceholders();
-  const { data, error } = await db.from('trips').select('id, name, notes').order('created_at');
+  const { data, error } = await db.from('trips').select('id, name, notes, trip_date').order('created_at');
   $('trip-loading').hidden = true;
   doneLoading($('activity-list')); // loadActivities shows its own placeholders next
   if (error) {
@@ -63,7 +63,9 @@ function renderTripPicker() {
     return opt;
   }));
   select.value = currentTripId;
-  $('trip-notes').textContent = trips.find((t) => t.id === currentTripId)?.notes || '';
+  const trip = trips.find((t) => t.id === currentTripId);
+  $('trip-notes').textContent = trip?.notes || '';
+  $('trip-date').value = trip?.trip_date || '';
   $('trip-picker').hidden = false;
   $('trip-form').hidden = true;
   $('activities-card').hidden = false;
@@ -92,8 +94,8 @@ $('trip-form').addEventListener('submit', async (e) => {
   showStatus(statusEl, 'Creating trip…', 'info');
   // owner_id is filled in by the database (default auth.uid())
   const { data, error } = await db.from('trips')
-    .insert({ name, notes: $('trip-notes-input').value.trim() || null })
-    .select('id, name, notes').single();
+    .insert({ name, notes: $('trip-notes-input').value.trim() || null, trip_date: $('trip-date-input').value || null })
+    .select('id, name, notes, trip_date').single();
   if (error) return showStatus(statusEl, `Could not create trip: ${error.message}`, 'error');
 
   trips.push(data);
@@ -102,7 +104,7 @@ $('trip-form').addEventListener('submit', async (e) => {
   $('trip-form').reset();
   activities = [];
   renderTripPicker();
-  renderActivities();
+  refreshWeather();
   showStatus(statusEl, `Trip "${data.name}" created.`, 'ok');
 });
 
@@ -200,7 +202,70 @@ async function loadActivities() {
   showStatus(statusEl, '');
   activities = data;
   distanceMode = null; // a different trip starts in normal order
+  refreshWeather();    // draws the list now, then again when the forecast arrives
+}
+
+// ---------- Trip date + weather (enhancement) ----------
+// The date saves as soon as it changes (RLS: only the owner can update the trip).
+$('trip-date').addEventListener('change', async (e) => {
+  const trip = trips.find((t) => t.id === currentTripId);
+  if (!trip) return;
+  const tripDate = e.target.value || null;
+  showStatus(statusEl, 'Saving trip date…', 'info');
+  const { error } = await db.from('trips').update({ trip_date: tripDate }).eq('id', trip.id);
+  if (error) {
+    e.target.value = trip.trip_date || ''; // put the saved value back
+    return showStatus(statusEl, `Could not save the trip date: ${error.message}`, 'error');
+  }
+  trip.trip_date = tripDate;
+  showStatus(statusEl, tripDate ? 'Trip date saved.' : 'Trip date removed.', 'ok');
+  refreshWeather();
+});
+
+let weatherByActivity = new Map(); // activity id -> { code, maxTemp, rainChance }
+let weatherRun = 0;                // ignores a slow forecast if the trip or date changed
+
+const WEATHER_NOTES = {
+  past: 'This trip date has passed, so there is no forecast.',
+  far: 'Weather forecast available closer to the date (up to 16 days ahead).',
+};
+
+// Forecast for the trip date, one badge per activity with a usable address.
+// Addresses use the same cached Google lookup as Sort by distance; all places
+// go to Open-Meteo in ONE request. Nothing runs unless the date is within range.
+async function refreshWeather() {
+  const thisRun = ++weatherRun;
+  weatherByActivity = new Map();
+  const trip = trips.find((t) => t.id === currentTripId);
+  const range = forecastRange(trip?.trip_date);
+  $('weather-note').textContent = WEATHER_NOTES[range] || '';
   renderActivities();
+
+  const withAddress = activities.filter((a) => a.address);
+  if (range !== 'ok' || withAddress.length === 0) return;
+
+  try {
+    $('weather-note').textContent = 'Getting the weather forecast…';
+    await Promise.allSettled([...new Set(withAddress.map((a) => a.address))].map(geocodeAddress));
+    const located = withAddress
+      .map((a) => ({ a, place: cachedPlace(a.address) }))
+      .filter((x) => x.place && 'lat' in x.place);
+    if (thisRun !== weatherRun) return;
+    if (located.length === 0) {
+      $('weather-note').textContent = 'No activity address could be found, so there is no forecast.';
+      return;
+    }
+    const days = await fetchForecast(located.map((x) => x.place), trip.trip_date);
+    if (thisRun !== weatherRun) return;
+    located.forEach((x, i) => weatherByActivity.set(x.a.id, days[i]));
+    // Midday, so a time-zone offset can never move the date to the day before
+    const when = new Date(`${trip.trip_date}T12:00`)
+      .toLocaleDateString('en-IE', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('weather-note').textContent = `Weather forecast for ${when} (Open-Meteo).`;
+    renderActivities();
+  } catch {
+    if (thisRun === weatherRun) $('weather-note').textContent = 'The weather forecast is not available right now.';
+  }
 }
 
 // Build each card with createElement + textContent so user text can't run as script.
@@ -343,6 +408,15 @@ function activityCard(a, row = {}) {
 
   body.append(title, meta);
 
+  // Weather badge for the trip date (only when a forecast was found for this activity)
+  const day = weatherByActivity.get(a.id);
+  if (day) {
+    const badge = document.createElement('p');
+    badge.className = 'weather';
+    badge.append(icon(weatherType(day.code).icon), weatherText(day));
+    body.append(badge);
+  }
+
   // F2: distance line (only while sorting by distance)
   if (distanceMode) {
     const dist = document.createElement('p');
@@ -429,7 +503,7 @@ $('activity-form').addEventListener('submit', async (e) => {
     showStatus(statusEl, `"${data.title}" added.`, 'ok');
   }
   resetActivityForm();
-  renderActivities();
+  refreshWeather(); // the address may be new or changed
 });
 
 function startEdit(a) {

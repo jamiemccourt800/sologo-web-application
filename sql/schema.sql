@@ -9,8 +9,11 @@ create table public.trips (
   owner_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
   name        text not null constraint trips_name_length check (char_length(name) between 1 and 80),
   notes       text constraint trips_notes_length check (char_length(notes) <= 1000),
+  trip_date   date, -- optional; used for the weather forecast (added 20 Nov, see below)
   created_at  timestamptz not null default now()
 );
+-- Already-created databases (20 Nov 2026 enhancement): run once in the SQL Editor
+-- alter table public.trips add column trip_date date;
 
 create table public.activities (
   id             uuid primary key default gen_random_uuid(),

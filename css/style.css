@@ -193,7 +193,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
 .filter-grid label { font-size: .85rem; }
 .filter-form .button-row { margin-top: .85rem; }
-#filter-count:empty, #distance-note:empty { display: none; }
+#filter-count:empty, #distance-note:empty, #weather-note:empty { display: none; }
 
 /* ---------- F2 Distance ---------- */
 .activity .distance { font-weight: 700; color: var(--accent-text); }  /* block text: a long reason wraps under the icon */
@@ -258,3 +258,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: var(--ok-bg); color: var(--ok-text);
 }
 .activity .button-row .saved-label { padding: .35rem .8rem; font-size: .9rem; }
+
+/* ---------- Weather badge for the trip date ---------- */
+.activity .weather {
+  display: inline-flex; align-items: center; gap: .35rem; margin: .35rem 0 0;
+  padding: .2rem .6rem; border-radius: 999px; font-size: .9rem; font-weight: 600;
+  background: var(--info-bg); color: var(--info-text);
+}
