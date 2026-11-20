@@ -22,6 +22,8 @@ let ideas = [];        // parsed items of the current feed
 let feedFailed = false;
 let hasTrips = false;
 let loadCount = 0;     // ignores a slow response if the user has already picked another feed
+let savedLinks = new Set(); // source links of ideas already saved in the chosen trip
+let savedCount = 0;         // ignores a slow response if the user has already picked another trip
 
 // Browser storage can be blocked (e.g. private mode), so every access is wrapped.
 const storage = {
@@ -190,13 +192,21 @@ function ideaCard(idea) {
   const actions = document.createElement('div');
   actions.className = 'button-row';
 
-  const save = document.createElement('button');
-  save.type = 'button';
-  save.className = 'primary';
-  save.append(icon('bookmark-plus'), 'Save to trip');
-  save.setAttribute('aria-label', `Save to trip: ${idea.title}`);
-  save.disabled = !hasTrips;
-  save.addEventListener('click', () => saveIdea(idea));
+  // Already in the chosen trip: show a label instead of a second Save button (no duplicates)
+  let save;
+  if (savedLinks.has(idea.link)) {
+    save = document.createElement('span');
+    save.className = 'saved-label';
+    save.append(icon('check'), 'Saved in this trip');
+  } else {
+    save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'primary';
+    save.append(icon('bookmark-plus'), 'Save to trip');
+    save.setAttribute('aria-label', `Save to trip: ${idea.title}`);
+    save.disabled = !hasTrips;
+    save.addEventListener('click', () => saveIdea(idea));
+  }
 
   const read = document.createElement('a');
   read.className = 'button';
@@ -226,6 +236,17 @@ function saveIdea(idea) {
   location.href = 'trip.html';
 }
 
+// Which ideas are already in the chosen trip? One small query (links only), protected by RLS.
+// If it fails, every idea simply keeps its Save button.
+async function loadSavedLinks(tripId) {
+  const thisLoad = ++savedCount;
+  const { data, error } = await db.from('activities')
+    .select('source_url').eq('trip_id', tripId).not('source_url', 'is', null);
+  if (thisLoad !== savedCount) return;
+  savedLinks = new Set(error ? [] : data.map((row) => row.source_url));
+  renderIdeas();
+}
+
 async function loadTrips() {
   const select = $('save-trip');
   const { data, error } = await db.from('trips').select('id, name').order('created_at');
@@ -244,6 +265,7 @@ async function loadTrips() {
   select.disabled = false;
   hasTrips = true;
   renderIdeas(); // enable the Save buttons
+  await loadSavedLinks(select.value);
 }
 
 // ---------- Start ----------
@@ -263,7 +285,12 @@ async function loadTrips() {
   });
   $('keyword').addEventListener('input', renderIdeas);
   $('refresh').addEventListener('click', () => loadFeed(feedSelect.value, { refresh: true }));
-  $('save-trip').addEventListener('change', (e) => storage.set(localStorage, LAST_TRIP_KEY, e.target.value));
+  $('save-trip').addEventListener('change', (e) => {
+    storage.set(localStorage, LAST_TRIP_KEY, e.target.value);
+    savedLinks = new Set(); // until the new trip's links arrive
+    renderIdeas();
+    loadSavedLinks(e.target.value);
+  });
   $('feed-form').addEventListener('submit', (e) => e.preventDefault()); // Enter must not reload the page
 
   await Promise.all([loadTrips(), loadFeed(feedSelect.value)]);

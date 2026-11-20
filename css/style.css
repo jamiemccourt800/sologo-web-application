@@ -250,3 +250,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .spin { display: inline-block; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .skeleton-bar, .spin { animation: none; } }
+
+/* ---------- Discover: idea already saved in the chosen trip ---------- */
+.saved-label {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .6rem 1.05rem;
+  font-weight: 700; font-size: .95rem; border-radius: var(--radius);
+  background: var(--ok-bg); color: var(--ok-text);
+}
+.activity .button-row .saved-label { padding: .35rem .8rem; font-size: .9rem; }
