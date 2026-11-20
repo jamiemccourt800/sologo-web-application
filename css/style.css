@@ -244,6 +244,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* ---------- F3 Discover ---------- */
 #act-source-note:not([hidden]) { background: var(--info-bg); color: var(--info-text); padding: .5rem .7rem; border-radius: var(--radius); }
 
+/* ---------- Home: sign-in form ---------- */
+.password-box { position: relative; display: block; }
+.password-box input { padding-right: 3rem; }
+.password-box .icon-button { position: absolute; right: .25rem; top: 50%; transform: translateY(-50%); margin-top: .15rem; }
+button.wide { width: 100%; }
+.signup-line { margin: .9rem 0 0; color: var(--muted); }
+.link-button { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-button:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
+
 /* ---------- Home: what SoloGo does (quiet, ruled - no tiles) ---------- */
 .helps { margin-top: 1.75rem; }
 .helps h2 { font-size: 1.0625rem; color: var(--muted); margin-bottom: .4rem; }
@@ -470,6 +479,12 @@ dialog.sheet::backdrop { background: rgb(10 20 20 / .55); }
   .split { display: grid; grid-template-columns: 25rem minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .split-side { position: sticky; top: 1rem; }
   .split-side .field-grid { grid-template-columns: 1fr; }  /* narrow side column: one field per row */
+  /* Home: sign-in (or the signpost) on the left, "How SoloGo helps" on the right */
+  .home-grid { display: grid; grid-template-columns: 27rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .home-grid .helps { margin-top: 1rem; }
+  .home-grid .features { display: block; }
+  .home-grid .features li { border-top: 1px solid var(--border); }
+  .home-grid .features li:first-child { border-top: 0; }
   /* the header lines up with the wider My Trip page */
   .hero:has(+ .page-wide) .site-nav, .hero:has(+ .page-wide) .hero-inner, .page-wide + .site-footer { max-width: 72rem; }
 }

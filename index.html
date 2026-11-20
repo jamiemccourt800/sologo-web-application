@@ -33,7 +33,8 @@
     </div>
   </header>
 
-  <main>
+  <main class="page-wide">
+    <div class="home-grid">
     <!-- Shown when signed out -->
     <section class="card" id="signed-out" hidden aria-labelledby="auth-heading">
       <h2 id="auth-heading">Sign in or create an account</h2>
@@ -42,13 +43,16 @@
         <input id="email" type="email" autocomplete="username" required>
 
         <label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password" minlength="8" required aria-describedby="password-hint">
+        <span class="password-box">
+          <input id="password" type="password" autocomplete="current-password" minlength="8" required aria-describedby="password-hint">
+          <button type="button" class="icon-button" id="toggle-password" aria-label="Show password" aria-pressed="false"><i class="ti ti-eye" aria-hidden="true"></i></button>
+        </span>
         <p class="hint" id="password-hint">At least 8 characters.</p>
 
         <div class="button-row">
-          <button type="submit" class="primary" id="signin-btn">Sign in</button>
-          <button type="button" id="signup-btn">Create account</button>
+          <button type="submit" class="primary wide" id="signin-btn">Sign in</button>
         </div>
+        <p class="signup-line">New here? <button type="button" class="link-button" id="signup-btn">Create an account</button></p>
       </form>
       <div class="status" id="auth-status" role="status" aria-live="polite"></div>
     </section>
@@ -72,6 +76,7 @@
         <li><strong>Discover</strong><span>Browse live ideas for Ireland and save them to a trip.</span></li>
       </ul>
     </section>
+    </div>
   </main>
   <!-- Credits (Open-Meteo's free data licence, CC BY 4.0, requires attribution) -->
   <footer class="site-footer">

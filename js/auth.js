@@ -39,6 +39,7 @@ form.addEventListener('submit', async (e) => {
     password: passwordInput.value,
   });
   passwordInput.value = '';
+  if (passwordInput.type === 'text') togglePassword.click();
   setBusy(false);
 
   if (error) return showStatus(statusEl, `Sign in failed: ${error.message}`, 'error');
@@ -62,6 +63,17 @@ signupBtn.addEventListener('click', async () => {
   if (error) return showStatus(statusEl, `Could not create account: ${error.message}`, 'error');
   if (data.session) return (location.href = 'trip.html');
   showStatus(statusEl, 'Account created. Check your email for a confirmation link, then sign in.', 'ok');
+});
+
+// Show / hide the password (easier to check on a phone keyboard)
+const togglePassword = document.getElementById('toggle-password');
+togglePassword.addEventListener('click', () => {
+  const show = passwordInput.type === 'password';
+  passwordInput.type = show ? 'text' : 'password';
+  togglePassword.setAttribute('aria-pressed', String(show));
+  togglePassword.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  togglePassword.querySelector('.ti').className = `ti ti-${show ? 'eye-off' : 'eye'}`;
+  passwordInput.focus();
 });
 
 // On load: show the right section
