@@ -106,6 +106,45 @@ $('trip-form').addEventListener('submit', async (e) => {
   showStatus(statusEl, `Trip "${data.name}" created.`, 'ok');
 });
 
+// ---------- Share a trip (Web Share API: a native device feature, LO3) ----------
+// Shares plain text, not a link: RLS keeps every trip private, so a link would show
+// nothing to anyone else. Phones open their own share menu (WhatsApp, email, ...);
+// browsers without Web Share copy the same text to the clipboard instead.
+function tripShareText(trip) {
+  const lines = [`${trip.name} (SoloGo trip)`];
+  if (trip.notes) lines.push(trip.notes);
+  lines.push('');
+  if (activities.length === 0) lines.push('No activities saved yet.');
+  activities.forEach((a, i) => {
+    const cost = Number(a.cost_eur) === 0 ? 'Free' : `€${Number(a.cost_eur).toFixed(2)}`;
+    lines.push(`${i + 1}. ${a.title} - ${a.duration_mins} min, ${cost}, ${ENERGY_LABELS[a.energy]} energy`);
+    if (a.address) lines.push(`   ${a.address}`);
+  });
+  return lines.join('\n');
+}
+
+$('share-trip').addEventListener('click', async () => {
+  const trip = trips.find((t) => t.id === currentTripId);
+  if (!trip) return;
+  const data = { title: trip.name, text: tripShareText(trip) };
+
+  if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+    try {
+      await navigator.share(data);
+      return showStatus(statusEl, 'Trip shared.', 'ok');
+    } catch (err) {
+      if (err.name === 'AbortError') return showStatus(statusEl, ''); // user closed the share menu
+      // any other share error: fall back to the clipboard below
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(data.text);
+    showStatus(statusEl, 'Trip copied. Paste it into a message or email to share it.', 'ok');
+  } catch {
+    showStatus(statusEl, 'Sharing is not available in this browser. Please try another browser.', 'error');
+  }
+});
+
 $('show-new-trip').addEventListener('click', () => showNewTripForm(false));
 $('cancel-new-trip').addEventListener('click', () => { $('trip-form').reset(); renderTripPicker(); });
 
