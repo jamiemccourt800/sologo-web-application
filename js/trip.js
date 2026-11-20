@@ -226,6 +226,24 @@ $('sort-distance').addEventListener('click', async () => {
 
 $('normal-order').addEventListener('click', () => { distanceMode = null; renderActivities(); });
 
+// Google Maps URL: no API key or cost. With no origin given, Maps starts from
+// the user's current location. ", Ireland" keeps short addresses in scope.
+function directionsUrl(address) {
+  const dest = /ireland/i.test(address) ? address : `${address}, Ireland`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+}
+
+function directionsLink(a) {
+  const link = document.createElement('a');
+  link.className = 'button';
+  link.href = directionsUrl(a.address);
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.append(icon('route'), 'Directions');
+  link.setAttribute('aria-label', `Directions to ${a.title} in Google Maps (opens in a new tab)`);
+  return link;
+}
+
 function activityCard(a, row = {}) {
   const li = document.createElement('li');
   li.className = 'activity';
@@ -293,6 +311,8 @@ function activityCard(a, row = {}) {
   del.setAttribute('aria-label', `Delete ${a.title}`);
   del.addEventListener('click', () => deleteActivity(a));
   actions.append(edit, del);
+  // Hand off to Google Maps for directions (SoloGo itself does not plan routes)
+  if (a.address) actions.prepend(directionsLink(a));
   body.append(actions);
 
   li.append(iconTile(activityIcon(a.title)), body);
