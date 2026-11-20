@@ -130,8 +130,10 @@ $('share-trip').addEventListener('click', async () => {
 
   if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
     try {
+      // No "shared" message: some phones (tested: Android) finish this call as soon as
+      // the share menu opens, before the user picks an app. The menu is the feedback.
       await navigator.share(data);
-      return showStatus(statusEl, 'Trip shared.', 'ok');
+      return showStatus(statusEl, '');
     } catch (err) {
       if (err.name === 'AbortError') return showStatus(statusEl, ''); // user closed the share menu
       // any other share error: fall back to the clipboard below
