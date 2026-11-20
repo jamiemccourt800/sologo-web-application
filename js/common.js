@@ -5,7 +5,18 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Show a message in a status area. type = 'info' | 'ok' | 'error'.
 // textContent (never innerHTML) so messages can't run as script.
+//
+// Success messages for a page's main status area (#status) appear as a short toast
+// at the bottom instead, where the user is looking on a phone. Errors and progress
+// stay at the top. While an Undo toast is showing, the message stays at the top,
+// so the pending delete is not cut short.
 function showStatus(el, message, type = 'info') {
+  if (type === 'ok' && el.id === 'status' && message && !(activeToast && activeToast.hasAction)) {
+    el.textContent = '';
+    el.dataset.type = 'info';
+    showToast(message, { duration: 4000 });
+    return;
+  }
   el.textContent = message;
   el.dataset.type = type;
 }
@@ -71,6 +82,7 @@ function showToast(message, { actionLabel, onAction, onExpire, returnFocus, dura
     if (hadFocus && returnFocus) returnFocus.focus();
   };
   const toast = {
+    hasAction: Boolean(actionLabel),
     finish() { if (done) return; close(); return onExpire ? onExpire() : undefined; }, // time ran out, or replaced
     act()    { if (done) return; close(); if (onAction) onAction(); }, // action button pressed
   };
