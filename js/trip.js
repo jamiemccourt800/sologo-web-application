@@ -52,6 +52,8 @@ function updateHero() {
   $('hero-trip').textContent = trip
     ? `${trip.name}, ${n} activit${n === 1 ? 'y' : 'ies'}`
     : 'Create your first trip to start saving activity ideas.';
+  // Count beside the Activities heading (the hero band is hidden on this page)
+  $('activity-count').textContent = n ? `${n} saved` : '';
 }
 
 function renderTripPicker() {
@@ -458,7 +460,14 @@ function activityCard(a, row = {}) {
   // Quieter details: booking and address (separate items, no joining punctuation)
   const details = document.createElement('p');
   details.className = 'details';
-  details.append(fact(BOOKING_LABELS[a.booking_status]));
+  if (a.booking_status === 'booked') { // booked stands out; "Not booked" stays quiet
+    const badge = document.createElement('span');
+    badge.className = 'badge-booked';
+    badge.append(icon('check'), BOOKING_LABELS.booked);
+    details.append(badge);
+  } else {
+    details.append(fact(BOOKING_LABELS[a.booking_status]));
+  }
   if (a.address) details.append(fact(a.address));
 
   body.append(title, decision, details);

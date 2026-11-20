@@ -199,6 +199,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .energy-bars i:nth-child(3) { height: .95rem; }
 .energy-bars i.on { background: var(--text); }
 .details { display: flex; flex-wrap: wrap; gap: 0 1rem; color: var(--muted); font-size: .9375rem; }
+.badge-booked { display: inline-flex; align-items: center; gap: .25rem; padding: 0 .5rem; border-radius: 999px; font-weight: 700; background: var(--ok-bg); color: var(--ok-text); }
+#activity-count { font-size: .9375rem; font-weight: 600; color: var(--muted); margin-left: .35rem; }
 
 /* Fingerpost: Irish crossroads sign - white board, black edge and letters,
    pointed end - shown as the title when activities are sorted by distance */
