@@ -314,7 +314,7 @@ button.sign:hover:not(:disabled) { background: #ffffff; }
 .toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .toast button { flex-shrink: 0; background: transparent; color: inherit; border-color: currentColor; padding: .3rem .9rem; }
 .toast button:hover:not(:disabled) { background: rgb(127 127 127 / .3); }
-@keyframes toast-in { from { transform: translateY(1rem); opacity: 0; } }
+@keyframes toast-in { from { transform: translateY(1rem); } }  /* slide only: a paused page never leaves it invisible */
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
 
 /* ---------- Loading placeholders (skeleton cards) and busy button ---------- */
@@ -483,7 +483,7 @@ dialog.sheet::backdrop { background: rgb(10 20 20 / .55); }
   .split-side .field-grid { grid-template-columns: 1fr; }  /* narrow side column: one field per row */
   /* Home: sign-in (or the signpost) on the left, "How SoloGo helps" on the right */
   .home-grid { display: grid; grid-template-columns: 27rem minmax(0, 1fr); gap: 2rem; align-items: start; }
-  .home-grid .helps { margin-top: 1rem; }
+  .home-grid .helps { margin-top: 3rem; }  /* starts below the teal band that the left card overlaps */
   .home-grid .features { display: block; }
   .home-grid .features li { border-top: 1px solid var(--border); }
   .home-grid .features li:first-child { border-top: 0; }
