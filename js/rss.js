@@ -219,7 +219,7 @@ function ideaCard(idea) {
   actions.append(save, read);
   body.append(actions);
 
-  li.append(iconTile('news'), body);
+  li.append(body);
   return li;
 }
 

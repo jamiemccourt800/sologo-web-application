@@ -59,10 +59,10 @@ async function fetchForecast(places, date) {
   }));
 }
 
-// e.g. "Drizzle · 10°C · 57% rain"
+// e.g. "Drizzle, 10°C, 57% chance of rain"
 function weatherText(day) {
   const parts = [weatherType(day.code).label];
   if (day.maxTemp != null) parts.push(`${Math.round(day.maxTemp)}°C`);
-  if (day.rainChance != null) parts.push(`${day.rainChance}% rain`);
-  return parts.join(' · ');
+  if (day.rainChance != null) parts.push(`${day.rainChance}% chance of rain`);
+  return parts.join(', ');
 }

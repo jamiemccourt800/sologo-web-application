@@ -50,7 +50,7 @@ function updateHero() {
   const trip = trips.find((t) => t.id === currentTripId);
   const n = activities.length;
   $('hero-trip').textContent = trip
-    ? `${trip.name} · ${n} activit${n === 1 ? 'y' : 'ies'}`
+    ? `${trip.name}, ${n} activit${n === 1 ? 'y' : 'ies'}`
     : 'Create your first trip to start saving activity ideas.';
 }
 
@@ -396,25 +396,57 @@ function activityCard(a, row = {}) {
   const body = document.createElement('div');
   body.className = 'activity-body';
 
+  // Title. When sorted by distance and the distance is known, the title becomes an
+  // Irish fingerpost sign: place name and distance, pointing the way (design refine).
   const title = document.createElement('h3');
-  title.textContent = a.title;
+  if (distanceMode && row.km != null) {
+    title.className = 'fingerpost';
+    const name = document.createElement('span');
+    name.className = 'fp-name';
+    name.textContent = a.title;
+    const dist = document.createElement('span');
+    dist.className = 'fp-dist';
+    const away = document.createElement('span');
+    away.className = 'visually-hidden';
+    away.textContent = ' away';
+    dist.append(formatMetres(row.km * 1000), away);
+    title.append(name, dist);
+  } else {
+    title.textContent = a.title;
+  }
 
-  // Each detail gets an icon + text (the text alone carries the meaning)
-  const meta = document.createElement('p');
-  meta.className = 'activity-meta';
-  const details = [
-    ['clock', `${a.duration_mins} min`],
-    ['coin-euro', Number(a.cost_eur) === 0 ? 'Free' : `€${Number(a.cost_eur).toFixed(2)}`],
-    ['bolt', `${ENERGY_LABELS[a.energy]} energy`],
-    ['calendar-check', BOOKING_LABELS[a.booking_status]],
-  ];
-  meta.append(...details.map(([name, text]) => {
+  // Decision row: the three facts SoloGo filters by, first and largest
+  const decision = document.createElement('p');
+  decision.className = 'decision';
+  const fact = (text) => {
     const span = document.createElement('span');
-    span.append(icon(name), text);
+    span.textContent = text;
     return span;
-  }));
+  };
+  const energy = document.createElement('span');
+  energy.className = 'energy';
+  const bars = document.createElement('span');
+  bars.className = 'energy-bars';
+  bars.setAttribute('aria-hidden', 'true'); // the words say the same thing
+  for (let level = 1; level <= 3; level++) {
+    const bar = document.createElement('i');
+    if (level <= a.energy) bar.className = 'on';
+    bars.append(bar);
+  }
+  energy.append(bars, `${ENERGY_LABELS[a.energy]} energy`);
+  decision.append(
+    fact(`${a.duration_mins} min`),
+    energy,
+    fact(Number(a.cost_eur) === 0 ? 'Free' : `€${Number(a.cost_eur).toFixed(2)}`),
+  );
 
-  body.append(title, meta);
+  // Quieter details: booking and address (separate items, no joining punctuation)
+  const details = document.createElement('p');
+  details.className = 'details';
+  details.append(fact(BOOKING_LABELS[a.booking_status]));
+  if (a.address) details.append(fact(a.address));
+
+  body.append(title, decision, details);
 
   // Weather badge for the trip date (only when a forecast was found for this activity)
   const day = weatherByActivity.get(a.id);
@@ -425,20 +457,12 @@ function activityCard(a, row = {}) {
     body.append(badge);
   }
 
-  // F2: distance line (only while sorting by distance)
-  if (distanceMode) {
+  // F2: when the distance is unknown, say why (a known distance is on the fingerpost)
+  if (distanceMode && row.km == null) {
     const dist = document.createElement('p');
-    dist.className = row.km == null ? 'distance unknown' : 'distance';
-    dist.append(icon(row.km == null ? 'help-circle' : 'map-pin'),
-      row.km == null ? DISTANCE_PROBLEMS[row.problem] : `${formatMetres(row.km * 1000)} away`);
+    dist.className = 'distance unknown';
+    dist.append(icon('help-circle'), DISTANCE_PROBLEMS[row.problem]);
     body.append(dist);
-  }
-
-  if (a.address) {
-    const addr = document.createElement('p');
-    addr.className = 'muted';
-    addr.textContent = a.address;
-    body.append(addr);
   }
 
   // Only link to http(s) addresses (the database also enforces this)
@@ -470,7 +494,7 @@ function activityCard(a, row = {}) {
   if (a.address) actions.prepend(directionsLink(a));
   body.append(actions);
 
-  li.append(iconTile(activityIcon(a.title)), body);
+  li.append(body);
   return li;
 }
 

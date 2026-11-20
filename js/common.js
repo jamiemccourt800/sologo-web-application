@@ -124,21 +124,6 @@ function icon(name) {
   return i;
 }
 
-// Pick an activity's icon from words in its title (there is no category field).
-const ACTIVITY_ICONS = [
-  [/music|trad|session|gig|concert|festival/i, 'music'],
-  [/museum|gallery|exhibit|castle|abbey|history|science/i, 'building-bank'],
-  [/walk|hike|cliff|trail|mountain|climb|burren/i, 'trekking'],
-  [/beach|swim|surf|sea|coast|kayak/i, 'swimming'],
-  [/food|eat|restaurant|cafe|coffee|pub|lunch|dinner|market/i, 'tools-kitchen-2'],
-  [/film|cinema|theatre|theater|show|comedy/i, 'movie'],
-  [/tour|bus|boat|ferry|train|drive/i, 'map-2'],
-];
-function activityIcon(title) {
-  const match = ACTIVITY_ICONS.find(([pattern]) => pattern.test(title));
-  return match ? match[1] : 'map-pin';
-}
-
 // ---------- Loading placeholders ----------
 // Grey shimmering cards shown in a list while its data loads. They are hidden
 // from screen readers (aria-hidden); the list is marked aria-busy and the status
@@ -148,8 +133,6 @@ function skeletonCards(count = 3) {
     const li = document.createElement('li');
     li.className = 'activity skeleton';
     li.setAttribute('aria-hidden', 'true');
-    const tile = document.createElement('span');
-    tile.className = 'icon-tile';
     const body = document.createElement('div');
     body.className = 'activity-body';
     body.append(...['title', '', 'short'].map((size) => {
@@ -157,7 +140,7 @@ function skeletonCards(count = 3) {
       bar.className = `skeleton-bar ${size}`.trim();
       return bar;
     }));
-    li.append(tile, body);
+    li.append(body);
     return li;
   });
 }
@@ -169,10 +152,3 @@ function showLoading(listEl, count) {
 
 function doneLoading(listEl) { listEl.removeAttribute('aria-busy'); }
 
-// Square icon tile shown on the left of activity and idea cards.
-function iconTile(name) {
-  const tile = document.createElement('span');
-  tile.className = 'icon-tile';
-  tile.append(icon(name));
-  return tile;
-}
