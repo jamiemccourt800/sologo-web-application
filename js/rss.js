@@ -190,8 +190,9 @@ function ideaCard(idea) {
     body.append(snippet);
   }
 
+  // Quiet actions: an outlined Save button and a plain Read article link (design refine)
   const actions = document.createElement('div');
-  actions.className = 'button-row';
+  actions.className = 'card-actions idea-actions';
 
   // Already in the chosen trip: show a label instead of a second Save button (no duplicates)
   let save;
@@ -202,7 +203,6 @@ function ideaCard(idea) {
   } else {
     save = document.createElement('button');
     save.type = 'button';
-    save.className = 'primary';
     save.append(icon('bookmark-plus'), 'Save to trip');
     save.setAttribute('aria-label', `Save to trip: ${idea.title}`);
     save.disabled = !hasTrips;
@@ -210,11 +210,11 @@ function ideaCard(idea) {
   }
 
   const read = document.createElement('a');
-  read.className = 'button';
+  read.className = 'action-link';
   read.href = idea.link;
   read.target = '_blank';
   read.rel = 'noopener noreferrer';
-  read.append('Read article', icon('external-link'));
+  read.append(icon('external-link'), 'Read article');
   read.setAttribute('aria-label', `Read article: ${idea.title} (opens in a new tab)`);
 
   actions.append(save, read);

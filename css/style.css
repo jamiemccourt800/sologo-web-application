@@ -186,6 +186,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .action-link { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem 0; font-weight: 700; color: var(--link); text-decoration: none; }
 .action-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .card-actions .menu summary { width: 2.25rem; height: 2.25rem; }
+.idea-actions { justify-content: flex-start; gap: .4rem 1.2rem; flex-wrap: wrap; margin-top: .5rem; }
+.idea-actions button { padding: .35rem .8rem; font-size: .9375rem; }
+.idea-actions .saved-label { padding: .35rem .8rem; font-size: .9375rem; }
 
 /* Decision row: time, energy, cost - the three things SoloGo filters by */
 .decision { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.1rem; font-weight: 600; }
