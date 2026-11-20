@@ -41,27 +41,20 @@
 
     <!-- ---------- F3: choose a feed, search it, pick a trip to save to ---------- -->
     <section class="card" aria-labelledby="choose-heading">
-      <h2 id="choose-heading"><i class="ti ti-search" aria-hidden="true"></i>Find ideas</h2>
-      <form id="feed-form">
-        <div class="field-grid">
-          <div>
-            <label for="feed-select">Feed</label>
-            <select id="feed-select"></select>
-          </div>
-          <div>
-            <label for="keyword">Search these ideas</label>
-            <input id="keyword" type="search" maxlength="60" placeholder="e.g. music, free, market">
-          </div>
-        </div>
-
-        <label for="save-trip">Save ideas to</label>
-        <select id="save-trip" disabled>
-          <option>Loading your trips…</option>
-        </select>
+      <h2 id="choose-heading" class="small-heading">What's on?</h2>
+      <form id="feed-form" class="feed-form">
+        <p class="sentence">
+          <span class="clause">Show me <select id="feed-select" aria-label="Feed"></select></span>
+          <span class="clause">and save ideas to
+          <select id="save-trip" aria-label="Trip to save ideas to" disabled>
+            <option>Loading your trips…</option>
+          </select>.</span>
+        </p>
         <p class="hint" id="no-trips-hint" hidden>Create a trip in <a href="trip.html">My Trip</a> first, then you can save ideas to it.</p>
-
-        <div class="button-row">
-          <button type="button" id="refresh"><i class="ti ti-refresh" aria-hidden="true"></i>Refresh feed</button>
+        <div class="search-row">
+          <label for="keyword" class="visually-hidden">Search these ideas</label>
+          <span class="search-box"><i class="ti ti-search" aria-hidden="true"></i><input id="keyword" type="search" maxlength="60" placeholder="Search ideas"></span>
+          <button type="button" id="refresh"><i class="ti ti-refresh" aria-hidden="true"></i>Refresh</button>
         </div>
         <p class="hint" id="feed-info" aria-live="polite"></p>
       </form>

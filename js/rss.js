@@ -5,12 +5,13 @@
 const $ = (id) => document.getElementById(id);
 const statusEl = $('status');
 
-// Keys must match the Lambda's FEEDS allow-list; labels describe each Google Alert.
+// Keys must match the Lambda's FEEDS allow-list; labels describe each Google Alert
+// (lower case: they are read inside the sentence "Show me [events in Galway]").
 const FEEDS = [
-  { key: 'dublin', label: 'Things to do in Dublin' },
-  { key: 'galway', label: 'Events in Galway' },
-  { key: 'solo', label: 'Solo travel in Ireland' },
-  { key: 'free', label: 'Free events in Ireland' },
+  { key: 'dublin', label: 'things to do in Dublin' },
+  { key: 'galway', label: 'events in Galway' },
+  { key: 'solo', label: 'solo travel in Ireland' },
+  { key: 'free', label: 'free events in Ireland' },
 ];
 
 const CACHE_PREFIX = 'sologo-rss-';           // sessionStorage: one copy of each feed per browser session
@@ -38,8 +39,8 @@ async function fetchFeedXml(key) {
     res = await fetch(`${RSS_API_URL}?feed=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(10000) });
   } catch (err) {
     throw new Error(err.name === 'TimeoutError'
-      ? 'The feed took too long to load. Please try Refresh feed.'
-      : 'Could not reach the feed service. Check your connection and try Refresh feed.');
+      ? 'The feed took too long to load. Please press Refresh.'
+      : 'Could not reach the feed service. Check your connection and press Refresh.');
   }
   if (!res.ok) throw new Error(`The feed service returned an error (HTTP ${res.status}). Please try again later.`);
   return res.text();
@@ -127,7 +128,7 @@ function showIdeas(items, fetchedAt, fromCache) {
   ideas = items;
   feedFailed = false;
   const time = new Date(fetchedAt).toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' });
-  updatedText = `updated at ${time}${fromCache ? ' (kept for this session, press Refresh feed for the latest)' : ''}`;
+  updatedText = `updated at ${time}${fromCache ? ' (kept for this session, press Refresh for the latest)' : ''}`;
   renderIdeas();
 }
 
