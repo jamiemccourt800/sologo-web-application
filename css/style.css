@@ -330,7 +330,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 /* ---------- Map view ---------- */
 .view-toggle { display: flex; gap: .5rem; margin: .9rem 0 .75rem; }
-.view-toggle button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+/* One joined switch: two halves of a single control (design refine) */
+.view-toggle { gap: 0; border: 1.5px solid var(--link); border-radius: var(--radius); overflow: hidden; width: fit-content; }
+.view-toggle button { border: 0; border-radius: 0; }
+.view-toggle button + button { border-left: 1.5px solid var(--link); }
+.view-toggle button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.view-toggle button:focus-visible { outline-offset: -4px; }  /* inside, because the switch clips its edges */
 /* Google's map and pop-ups are light; color-scheme: light stops dark mode turning
    Google's own icons (e.g. the pop-up's close X) white on white */
 .activity-map { height: 360px; border-radius: var(--radius-card); border: 1px solid var(--border); overflow: hidden; color-scheme: light; }
