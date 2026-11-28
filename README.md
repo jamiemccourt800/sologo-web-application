@@ -40,6 +40,14 @@ python -m http.server 5500
 
 Then open <http://localhost:5500>. `http://localhost:5500` must be allowed in the Supabase Auth redirect URLs, the Google key's website restrictions and the API Gateway CORS settings.
 
+## Automated tests
+
+Unit tests for the filter, distance, sorting and weather logic are in `tests/unit.test.js`. They use Node.js's built-in test runner, so nothing needs installing (Node 18 or later):
+
+```bash
+node --test
+```
+
 ## Security notes
 
 - `config.js` holds browser-safe values only: the Supabase **publishable** key (data protected by RLS), a Google Maps key restricted by website and API, and the public RSS proxy address. No secret keys are stored in this repository.
